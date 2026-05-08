@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniFood — Student Dashboard</title>
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/css/main.css" />
+
+    <style>
+      body {
+        font-family: "Inter", var(--font-family);
+      }
+
+      /* Vendor store back button */
+      .vendor-store-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .vendor-store-header .back-to-vendors {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        padding: 0.4rem 0.8rem;
+        border-radius: var(--radius-md);
+        transition: all var(--transition-fast);
+        background: none;
+        border: none;
+      }
+
+      .vendor-store-header .back-to-vendors:hover {
+        background: var(--bg-hover);
+        color: var(--primary);
+      }
+
+      .vendor-store-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex: 1;
+      }
+
+      .vendor-store-info .store-logo {
+        width: 50px;
+        height: 50px;
+        border-radius: var(--radius-full);
+        background: var(--primary-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        font-weight: 700;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 2px solid var(--primary);
+      }
+
+      .vendor-store-info .store-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .vendor-store-info .store-details h2 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 0.15rem;
+      }
+
+      .vendor-store-info .store-meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+      }
+
+      .vendor-store-info .store-meta .store-rating {
+        color: var(--warning);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      /* Add to cart modal */
+      .add-cart-modal .size-options {
+        display: flex;
+        gap: 0.75rem;
+        margin: 1rem 0;
+      }
+
+      .add-cart-modal .size-option {
+        flex: 1;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-md);
+        text-align: center;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+      }
+
+      .add-cart-modal .size-option:hover {
+        border-color: var(--primary);
+      }
+
+      .add-cart-modal .size-option.selected {
+        border-color: var(--primary);
+        background: var(--primary-light);
+      }
+
+      .add-cart-modal .size-option .size-name {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: block;
+        margin-bottom: 0.2rem;
+      }
+
+      .add-cart-modal .size-option .size-price {
+        font-size: 0.85rem;
+        color: var(--primary);
+        font-weight: 600;
+      }
+
+      .add-cart-modal .size-option.unavailable {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      .add-cart-modal .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      .add-cart-modal .quantity-selector label {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .add-cart-modal .qty-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .add-cart-modal .qty-controls .qty-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius-full);
+        border: 2px solid var(--border-color);
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all var(--transition-fast);
+      }
+
+      .add-cart-modal .qty-controls .qty-btn:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+      }
+
+      .add-cart-modal .qty-controls .qty-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        min-width: 30px;
+        text-align: center;
+      }
+
+      .add-cart-modal .item-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-top: 1px solid var(--border-light);
+        margin-top: 0.5rem;
+      }
+
+      .add-cart-modal .item-total .total-label {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      .add-cart-modal .item-total .total-price {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary);
+      }
+
+      /* Item detail modal */
+      .item-detail-image {
+        width: 100%;
+        height: 220px;
+        background: var(--bg-tertiary);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .item-detail-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .item-detail-image .no-image {
+        font-size: 4rem;
+        color: var(--text-tertiary);
+      }
+
+      .item-reviews-section {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-light);
+      }
+
+      .item-reviews-section h4 {
+        font-size: 0.95rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .review-item {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      .review-item:last-child {
+        border-bottom: none;
+      }
+
+      .review-item .review-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.3rem;
+      }
+
+      .review-item .reviewer-name {
+        font-weight: 600;
+        font-size: 0.85rem;
+      }
+
+      .review-item .review-date {
+        font-size: 0.75rem;
+        color: var(--text-tertiary);
+      }
+
+      .review-item .review-text {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+      }
+
+      /* Budget section specific */
+      .budget-setup-card {
+        background: var(--bg-card);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-light);
+        padding: 2rem;
+        text-align: center;
+        max-width: 500px;
+        margin: 2rem auto;
+      }
+
+      .budget-setup-card i {
+        font-size: 3rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+      }
+
+      .budget-setup-card h3 {
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .budget-setup-card p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .budget-overview-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      @media (max-width: 768px) {
+        .budget-overview-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .budget-progress-card {
+        background: var(--bg-card);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-light);
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .budget-details-card {
+        background: var(--bg-card);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-light);
+        padding: 1.5rem;
+      }
+
+      .budget-detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      .budget-detail-row:last-child {
+        border-bottom: none;
+      }
+
+      .budget-detail-row .detail-label {
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+      }
+
+      .budget-detail-row .detail-value {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      /* Charts grid */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      @media (max-width: 768px) {
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Recent orders mini list */
+      .recent-orders-list .recent-order-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.65rem 0;
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      .recent-orders-list .recent-order-item:last-child {
+        border-bottom: none;
+      }
+
+      .recent-order-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .recent-order-vendor {
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      .recent-order-date {
+        font-size: 0.75rem;
+        color: var(--text-tertiary);
+      }
+
+      .recent-order-amount {
+        font-weight: 700;
+        color: var(--primary);
+      }
+
+      /* Order rating modal */
+      .rating-modal .star-rating {
+        justify-content: center;
+        margin: 1rem 0;
+      }
+
+      .rating-modal .star-rating .star {
+        font-size: 2rem;
+      }
+
+      /* Settings profile image */
+      .settings-avatar-section {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .settings-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: var(--radius-full);
+        border: 3px solid var(--primary);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--primary-light);
+        color: var(--primary);
+        font-size: 2rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .settings-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .settings-avatar-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-layout">
+      <!-- ============================================
+             SIDEBAR OVERLAY (Mobile)
+             ============================================ -->
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+      <!-- ============================================
+             SIDEBAR
+             ============================================ -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Profile Section -->
+        <div class="sidebar-profile">
+          <div class="profile-avatar" id="sidebarAvatar">
+            <span id="sidebarAvatarText"></span>
+          </div>
+          <div class="profile-name" id="sidebarName">Loading...</div>
+          <div class="profile-role">Student</div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav">
+          <a
+            class="nav-item active"
+            data-section="browse-menu"
+            id="navBrowseMenu"
+          >
+            <i class="fas fa-utensils"></i>
+            <span>Browse Menu</span>
+          </a>
+          <a class="nav-item" data-section="my-orders" id="navMyOrders">
+            <i class="fas fa-list-alt"></i>
+            <span>My Orders</span>
+          </a>
+          <a class="nav-item" data-section="budget" id="navBudget">
+            <i class="fas fa-chart-pie"></i>
+            <span>Budget</span>
+          </a>
+
+          <div class="nav-divider"></div>
+
+          <a class="nav-item" data-section="settings" id="navSettings">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+          <a class="nav-item" id="sidebarLogout">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Log Out</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- ============================================
+             MAIN CONTENT
+             ============================================ -->
+      <main class="main-content" id="mainContent">
+        <!-- Top Header Bar -->
+        <header class="top-header">
+          <div class="header-left">
+            <button
+              class="sidebar-toggle"
+              id="sidebarToggle"
+              title="Toggle sidebar"
+              aria-label="Toggle sidebar"
+            >
+              <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="page-title" id="pageTitle">Browse Menu</h1>
+          </div>
+
+          <div class="header-right">
+            <!-- Theme Toggle -->
+            <button
+              class="theme-toggle"
+              id="themeToggle"
+              title="Toggle dark/light mode"
+              aria-label="Toggle theme"
+            >
+              <i class="fas fa-moon"></i>
+            </button>
+
+            <!-- Notifications -->
+            <div style="position: relative">
+              <button
+                class="notification-bell"
+                id="notifBell"
+                title="Notifications"
+                aria-label="Notifications"
+              >
+                <i class="fas fa-bell"></i>
+                <span
+                  class="notification-badge"
+                  id="notifBadge"
+                  style="display: none"
+                  >0</span
+                >
+              </button>
+
+              <!-- Notification Dropdown -->
+              <div class="notification-dropdown" id="notifDropdown">
+                <div class="dropdown-header">
+                  <h4>Notifications</h4>
+                  <button class="btn btn-ghost btn-sm" id="markAllReadBtn">
+                    Mark all read
+                  </button>
+                </div>
+                <div class="notification-list" id="notifList">
+                  <div class="empty-state" style="padding: 2rem 1rem">
+                    <i class="fas fa-bell-slash" style="font-size: 2rem"></i>
+                    <p style="margin-top: 0.5rem; font-size: 0.85rem">
+                      No notifications yet
+                    </p>
+                  </div>
+                </div>
+                <div class="dropdown-footer">
+                  <a href="#" id="viewAllNotifsLink">View All Notifications</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cart Button -->
+            <button
+              class="cart-btn"
+              id="cartBtn"
+              title="Shopping Cart"
+              aria-label="Shopping Cart"
+            >
+              <i class="fas fa-shopping-cart"></i>
+              <span class="cart-badge" id="cartBadge" style="display: none"
+                >0</span
+              >
+            </button>
+
+            <!-- Logout -->
+            <button class="logout-btn" id="headerLogout" title="Log Out">
+              <i class="fas fa-sign-out-alt"></i>
+              <span class="logout-text">Log Out</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Content Wrapper -->
+        <div class="content-wrapper">
+          <!-- ========================================
+                     SECTION 1: BROWSE MENU
+                     ======================================== -->
+          <div class="dashboard-section active" id="sectionBrowseMenu">
+            <!-- Vendor List View (default) -->
+            <div id="vendorListView">
+              <div class="section-header">
+                <h2>Campus Vendors</h2>
+              </div>
+
+              <!-- Search Bar -->
+              <div class="search-container">
+                <input
+                  type="text"
+                  class="search-input"
+                  id="vendorSearchInput"
+                  placeholder="Search vendors, items, categories..."
+                />
+                <i class="fas fa-search search-icon"></i>
+                <span class="search-clear" id="vendorSearchClear"
+                  ><i class="fas fa-times"></i
+                ></span>
+              </div>
+
+              <!-- Vendor Cards Grid -->
+              <div class="vendor-cards-grid" id="vendorCardsGrid">
+                <!-- Populated by JS -->
+                <div
+                  class="empty-state"
+                  id="vendorEmptyState"
+                  style="display: none; grid-column: 1 / -1"
+                >
+                  <i class="fas fa-store-slash"></i>
+                  <h3>No Vendors Found</h3>
+                  <p>No vendors match your search. Try a different keyword.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vendor Store View (when a vendor card is clicked) -->
+            <div id="vendorStoreView" style="display: none">
+              <!-- Store Header -->
+              <div class="vendor-store-header">
+                <button class="back-to-vendors" id="backToVendorsBtn">
+                  <i class="fas fa-arrow-left"></i>
+                  <span>All Vendors</span>
+                </button>
+                <div class="vendor-store-info" id="vendorStoreInfo">
+                  <div class="store-logo" id="storeLogo">
+                    <i class="fas fa-store"></i>
+                  </div>
+                  <div class="store-details">
+                    <h2 id="storeName">Vendor Name</h2>
+                    <div class="store-meta">
+                      <span class="store-rating" id="storeRating">
+                        <i class="fas fa-star"></i> 0.0
+                      </span>
+                      <span id="storeLocation">
+                        <i class="fas fa-map-marker-alt"></i> Location
+                      </span>
+                      <span id="storeStatus" class="badge badge-success"
+                        >Open</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Search & Sort Row -->
+              <div
+                style="
+                  display: flex;
+                  gap: 1rem;
+                  flex-wrap: wrap;
+                  margin-bottom: 1rem;
+                  align-items: center;
+                "
+              >
+                <div
+                  class="search-container"
+                  style="flex: 1; min-width: 200px; margin-bottom: 0"
+                >
+                  <input
+                    type="text"
+                    class="search-input"
+                    id="menuSearchInput"
+                    placeholder="Search items in this store..."
+                  />
+                  <i class="fas fa-search search-icon"></i>
+                  <span class="search-clear" id="menuSearchClear"
+                    ><i class="fas fa-times"></i
+                  ></span>
+                </div>
+                <div class="sort-container">
+                  <label for="menuSort">Sort:</label>
+                  <select id="menuSort" class="form-select" style="width: auto">
+                    <option value="recommended">Recommended</option>
+                    <option value="price-low">Price: Low–High</option>
+                    <option value="price-high">Price: High–Low</option>
+                    <option value="rating">Rating</option>
+                    <option value="prep-time">Prep Time</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Category Tabs -->
+              <div class="category-tabs" id="categoryTabs">
+                <button class="category-tab active" data-category="all">
+                  <i class="fas fa-th"></i> All
+                </button>
+                <!-- Populated by JS -->
+              </div>
+
+              <!-- Menu Items Grid -->
+              <div class="menu-items-grid" id="menuItemsGrid">
+                <!-- Populated by JS -->
+                <div
+                  class="empty-state"
+                  id="menuEmptyState"
+                  style="display: none; grid-column: 1 / -1"
+                >
+                  <i class="fas fa-utensil-spoon"></i>
+                  <h3>No Items Found</h3>
+                  <p>
+                    No items match your search or filter. Try a different
+                    category.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========================================
+                     SECTION 2: MY ORDERS
+                     ======================================== -->
+          <div class="dashboard-section" id="sectionMyOrders">
+            <div class="section-header">
+              <h2>My Orders</h2>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="filter-tabs" id="orderFilterTabs">
+              <button class="filter-tab active" data-status="all">
+                All <span class="filter-count" id="countAll">0</span>
+              </button>
+              <button class="filter-tab" data-status="pending">
+                Pending <span class="filter-count" id="countPending">0</span>
+              </button>
+              <button class="filter-tab" data-status="preparing">
+                Preparing
+                <span class="filter-count" id="countPreparing">0</span>
+              </button>
+              <button class="filter-tab" data-status="ready">
+                Ready <span class="filter-count" id="countReady">0</span>
+              </button>
+              <button class="filter-tab" data-status="completed">
+                Completed
+                <span class="filter-count" id="countCompleted">0</span>
+              </button>
+              <button class="filter-tab" data-status="cancelled">
+                Cancelled
+                <span class="filter-count" id="countCancelled">0</span>
+              </button>
+            </div>
+
+            <!-- Orders List -->
+            <div id="ordersListContainer">
+              <div class="empty-state" id="ordersEmptyState">
+                <i class="fas fa-receipt"></i>
+                <h3>No Orders Yet</h3>
+                <p>
+                  You haven't placed any orders. Browse the menu and place your
+                  first order!
+                </p>
+                <button class="btn btn-primary" id="goToMenuFromOrders">
+                  <i class="fas fa-utensils"></i> Browse Menu
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========================================
+                     SECTION 3: BUDGET
+                     ======================================== -->
+          <div class="dashboard-section" id="sectionBudget">
+            <div class="section-header">
+              <h2>Budget & Spending</h2>
+              <button class="btn btn-outline btn-sm" id="setBudgetBtn">
+                <i class="fas fa-cog"></i> Set Budget
+              </button>
+            </div>
+
+            <!-- Budget Content (no budget set) -->
+            <div id="noBudgetView">
+              <div class="budget-setup-card">
+                <i class="fas fa-piggy-bank"></i>
+                <h3>Set Your Budget</h3>
+                <p>
+                  Track your food spending with weekly or monthly budgets. Get
+                  alerts when you're close to your limit.
+                </p>
+                <button class="btn btn-primary" id="setupBudgetBtn">
+                  <i class="fas fa-plus"></i> Set Up Budget
+                </button>
+              </div>
+            </div>
+
+            <!-- Budget Content (budget is set) -->
+            <div id="budgetDashboardView" style="display: none">
+              <!-- Stats Cards -->
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-icon primary">
+                    <i class="fas fa-shopping-bag"></i>
+                  </div>
+                  <div class="stat-info">
+                    <div class="stat-label">Total Orders</div>
+                    <div class="stat-value" id="budgetTotalOrders">0</div>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon danger">
+                    <i class="fas fa-money-bill-wave"></i>
+                  </div>
+                  <div class="stat-info">
+                    <div class="stat-label">Total Spent</div>
+                    <div class="stat-value" id="budgetTotalSpent">GH₵0</div>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon info">
+                    <i class="fas fa-calculator"></i>
+                  </div>
+                  <div class="stat-info">
+                    <div class="stat-label">Avg per Order</div>
+                    <div class="stat-value" id="budgetAvgOrder">GH₵0</div>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon warning">
+                    <i class="fas fa-store"></i>
+                  </div>
+                  <div class="stat-info">
+                    <div class="stat-label">Favorite Vendor</div>
+                    <div
+                      class="stat-value"
+                      id="budgetFavVendor"
+                      style="font-size: 1rem"
+                    >
+                      —
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Budget Overview -->
+              <div class="budget-overview-grid">
+                <div class="budget-progress-card">
+                  <h3 style="font-size: 1rem; font-weight: 700">
+                    Budget Progress
+                  </h3>
+                  <div class="circular-progress" id="budgetCircularProgress">
+                    <svg width="120" height="120">
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="52"
+                        fill="none"
+                        stroke="var(--border-color)"
+                        stroke-width="8"
+                      />
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="52"
+                        fill="none"
+                        stroke="var(--primary)"
+                        stroke-width="8"
+                        stroke-dasharray="326.73"
+                        stroke-dashoffset="326.73"
+                        stroke-linecap="round"
+                        id="budgetProgressCircle"
+                      />
+                    </svg>
+                    <div class="progress-text">
+                      <div class="progress-value" id="budgetPercentText">
+                        0%
+                      </div>
+                      <div class="progress-label">used</div>
+                    </div>
+                  </div>
+                  <div class="progress-bar-container" style="width: 100%">
+                    <div
+                      class="progress-bar-fill"
+                      id="budgetProgressBar"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                  <div
+                    style="
+                      font-size: 0.82rem;
+                      color: var(--text-secondary);
+                      text-align: center;
+                    "
+                  >
+                    <span id="budgetSpentLabel">GH₵0</span> of
+                    <span id="budgetTotalLabel">GH₵0</span>
+                  </div>
+                </div>
+
+                <div class="budget-details-card">
+                  <h3
+                    style="
+                      font-size: 1rem;
+                      font-weight: 700;
+                      margin-bottom: 0.75rem;
+                    "
+                  >
+                    Budget Details
+                  </h3>
+                  <div class="budget-detail-row">
+                    <span class="detail-label">Budget Amount</span>
+                    <span class="detail-value" id="budgetAmountDetail"
+                      >GH₵0</span
+                    >
+                  </div>
+                  <div class="budget-detail-row">
+                    <span class="detail-label">Period</span>
+                    <span class="detail-value" id="budgetPeriodDetail"
+                      >Weekly</span
+                    >
+                  </div>
+                  <div class="budget-detail-row">
+                    <span class="detail-label">Spent This Period</span>
+                    <span class="detail-value" id="budgetSpentDetail"
+                      >GH₵0</span
+                    >
+                  </div>
+                  <div class="budget-detail-row">
+                    <span class="detail-label">Remaining</span>
+                    <span
+                      class="detail-value"
+                      id="budgetRemainingDetail"
+                      style="color: var(--success)"
+                      >GH₵0</span
+                    >
+                  </div>
+                  <div class="budget-detail-row">
+                    <span class="detail-label">Rollover</span>
+                    <span class="detail-value" id="budgetRolloverDetail"
+                      >No</span
+                    >
+                  </div>
+                  <div class="budget-detail-row">
+                    <span class="detail-label">Alert Threshold</span>
+                    <span class="detail-value" id="budgetThresholdDetail"
+                      >80%</span
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <!-- Charts -->
+              <div class="charts-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <h3>
+                      <i class="fas fa-chart-pie"></i> Spending by Category
+                    </h3>
+                  </div>
+                  <div class="card-body">
+                    <div class="chart-container" style="max-height: 280px">
+                      <canvas id="categoryChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header">
+                    <h3><i class="fas fa-chart-line"></i> Weekly Spending</h3>
+                  </div>
+                  <div class="card-body">
+                    <div class="chart-container" style="max-height: 280px">
+                      <canvas id="weeklyChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recent Orders -->
+              <div class="card">
+                <div class="card-header">
+                  <h3><i class="fas fa-history"></i> Recent Orders</h3>
+                  <button class="btn btn-ghost btn-sm" id="viewAllOrdersBudget">
+                    View All
+                  </button>
+                </div>
+                <div class="card-body">
+                  <div class="recent-orders-list" id="budgetRecentOrders">
+                    <div class="empty-state" style="padding: 1.5rem">
+                      <p
+                        style="font-size: 0.85rem; color: var(--text-secondary)"
+                      >
+                        No recent orders to display.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========================================
+                     SECTION 4: SETTINGS
+                     ======================================== -->
+          <div class="dashboard-section" id="sectionSettings">
+            <div class="section-header">
+              <h2>Settings</h2>
+            </div>
+
+            <div class="settings-section">
+              <!-- Profile Settings -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-user"></i> Profile Information
+                </div>
+                <div class="settings-group-body">
+                  <!-- Avatar -->
+                  <div class="settings-avatar-section">
+                    <div class="settings-avatar" id="settingsAvatar">
+                      <span id="settingsAvatarText"></span>
+                    </div>
+                    <div>
+                      <div
+                        style="font-weight: 600; margin-bottom: 0.5rem"
+                        id="settingsDisplayName"
+                      >
+                        Name
+                      </div>
+                      <div class="settings-avatar-actions">
+                        <button
+                          class="btn btn-outline btn-sm"
+                          id="changePhotoBtn"
+                        >
+                          <i class="fas fa-camera"></i> Change Photo
+                        </button>
+                        <button
+                          class="btn btn-ghost btn-sm"
+                          id="removePhotoSettingsBtn"
+                          style="display: none"
+                        >
+                          <i class="fas fa-trash"></i> Remove
+                        </button>
+                      </div>
+                      <input
+                        type="file"
+                        id="settingsPhotoInput"
+                        accept="image/jpeg,image/png,image/webp"
+                        style="display: none"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Name Fields -->
+                  <form id="profileForm">
+                    <div
+                      style="
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                        gap: 1rem;
+                      "
+                    >
+                      <div class="form-group">
+                        <label class="form-label" for="settingsFirstName"
+                          >First Name</label
+                        >
+                        <input
+                          type="text"
+                          class="form-input"
+                          id="settingsFirstName"
+                          placeholder="First name"
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="settingsLastName"
+                          >Last Name</label
+                        >
+                        <input
+                          type="text"
+                          class="form-input"
+                          id="settingsLastName"
+                          placeholder="Last name"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="settingsPhone"
+                        >Phone Number</label
+                      >
+                      <input
+                        type="tel"
+                        class="form-input"
+                        id="settingsPhone"
+                        placeholder="+233 XX XXX XXXX"
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Email</label>
+                      <input
+                        type="email"
+                        class="form-input"
+                        id="settingsEmail"
+                        disabled
+                        style="opacity: 0.6"
+                      />
+                      <span class="form-hint"
+                        >Email cannot be changed. Contact support if
+                        needed.</span
+                      >
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Student ID</label>
+                      <input
+                        type="text"
+                        class="form-input"
+                        id="settingsStudentId"
+                        disabled
+                        style="opacity: 0.6"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      id="saveProfileBtn"
+                    >
+                      <i class="fas fa-save"></i> Save Changes
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Password Change -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-lock"></i> Change Password
+                </div>
+                <div class="settings-group-body">
+                  <form id="passwordForm">
+                    <div class="form-group">
+                      <label class="form-label" for="currentPassword"
+                        >Current Password</label
+                      >
+                      <div class="input-group">
+                        <input
+                          type="password"
+                          class="form-input"
+                          id="currentPassword"
+                          placeholder="Enter current password"
+                        />
+                        <i class="fas fa-lock input-icon"></i>
+                        <span class="input-icon-right" id="toggleCurrentPw"
+                          ><i class="fas fa-eye"></i
+                        ></span>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="newPassword"
+                        >New Password</label
+                      >
+                      <div class="input-group">
+                        <input
+                          type="password"
+                          class="form-input"
+                          id="newPassword"
+                          placeholder="Enter new password"
+                        />
+                        <i class="fas fa-lock input-icon"></i>
+                        <span class="input-icon-right" id="toggleNewPw"
+                          ><i class="fas fa-eye"></i
+                        ></span>
+                      </div>
+                      <div
+                        class="password-strength"
+                        id="settingsPwStrength"
+                        style="display: none"
+                      >
+                        <div class="strength-bar-container">
+                          <div class="strength-bar-segment" id="sSeg1"></div>
+                          <div class="strength-bar-segment" id="sSeg2"></div>
+                          <div class="strength-bar-segment" id="sSeg3"></div>
+                          <div class="strength-bar-segment" id="sSeg4"></div>
+                          <div class="strength-bar-segment" id="sSeg5"></div>
+                        </div>
+                        <span class="strength-text" id="sStrengthText"></span>
+                        <ul class="password-requirements">
+                          <li id="sReqLen">
+                            <i class="fas fa-circle"></i> At least 8 characters
+                          </li>
+                          <li id="sReqUp">
+                            <i class="fas fa-circle"></i> One uppercase letter
+                          </li>
+                          <li id="sReqLow">
+                            <i class="fas fa-circle"></i> One lowercase letter
+                          </li>
+                          <li id="sReqNum">
+                            <i class="fas fa-circle"></i> One number
+                          </li>
+                          <li id="sReqSpec">
+                            <i class="fas fa-circle"></i> One special character
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="confirmNewPassword"
+                        >Confirm New Password</label
+                      >
+                      <div class="input-group">
+                        <input
+                          type="password"
+                          class="form-input"
+                          id="confirmNewPassword"
+                          placeholder="Re-enter new password"
+                        />
+                        <i class="fas fa-lock input-icon"></i>
+                      </div>
+                    </div>
+                    <button
+                      type="submit"
+                      class="btn btn-warning"
+                      id="changePasswordBtn"
+                    >
+                      <i class="fas fa-key"></i> Change Password
+                    </button>
+                  </form>
+                </div>
+              </div>
+              <!-- Contact Support -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-headset"></i> Contact Support
+                </div>
+                <div class="settings-group-body">
+                  <p
+                    style="
+                      font-size: 0.88rem;
+                      color: var(--text-secondary);
+                      margin-bottom: 1rem;
+                    "
+                  >
+                    Having an issue? Submit a support ticket and our team will
+                    respond within 2 business days.
+                  </p>
+                  <button class="btn btn-outline" id="openSupportTicketBtn">
+                    <i class="fas fa-ticket-alt"></i> Open Support Ticket
+                  </button>
+                </div>
+              </div>
+              <!-- Danger Zone -->
+              <div class="settings-group" style="border-color: var(--danger)">
+                <div class="settings-group-header" style="color: var(--danger)">
+                  <i class="fas fa-exclamation-triangle"></i> Danger Zone
+                </div>
+                <div class="settings-group-body">
+                  <p
+                    style="
+                      font-size: 0.88rem;
+                      color: var(--text-secondary);
+                      margin-bottom: 1rem;
+                    "
+                  >
+                    Once you delete your account, there is no going back. All
+                    your data including order history will be permanently
+                    removed.
+                  </p>
+                  <button class="btn btn-danger" id="deleteAccountBtn">
+                    <i class="fas fa-trash-alt"></i> Delete Account
+                  </button>
+                </div>
+              </div>
+
+              <!-- Logout -->
+              <div style="margin-top: 1.5rem">
+                <button
+                  class="btn btn-outline-secondary btn-block"
+                  id="settingsLogoutBtn"
+                >
+                  <i class="fas fa-sign-out-alt"></i> Log Out
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- end .content-wrapper -->
+      </main>
+    </div>
+    <!-- end .dashboard-layout -->
+
+    <!-- ============================================
+         CART SIDEBAR
+         ============================================ -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+      <div class="cart-header">
+        <h3><i class="fas fa-shopping-cart"></i> My Cart</h3>
+        <button class="cart-close" id="cartClose" aria-label="Close cart">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Vendor Tabs -->
+      <div class="cart-vendor-tabs" id="cartVendorTabs">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Cart Items -->
+      <div class="cart-items" id="cartItemsContainer">
+        <div class="cart-empty" id="cartEmpty">
+          <i class="fas fa-shopping-basket"></i>
+          <h4>Your cart is empty</h4>
+          <p>Browse menus and add items to get started.</p>
+        </div>
+      </div>
+
+      <!-- Cart Footer -->
+      <div class="cart-footer" id="cartFooter" style="display: none">
+        <div class="cart-total">
+          <span class="total-label">Total</span>
+          <span class="total-amount" id="cartTotalAmount">GH₵0.00</span>
+        </div>
+        <button class="cart-checkout-btn" id="cartCheckoutBtn">
+          <i class="fas fa-arrow-right"></i> Proceed to Checkout
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================
+         MODALS
+         ============================================ -->
+
+    <!-- Add to Cart Modal -->
+    <div class="modal-overlay" id="addCartModal">
+      <div class="modal add-cart-modal">
+        <div class="modal-header">
+          <h3 id="addCartItemName">Item Name</h3>
+          <button class="modal-close" id="closeAddCartModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="item-detail-image" id="addCartItemImage">
+            <span class="no-image"><i class="fas fa-utensils"></i></span>
+          </div>
+          <p
+            style="
+              font-size: 0.88rem;
+              color: var(--text-secondary);
+              margin-bottom: 1rem;
+            "
+            id="addCartItemDesc"
+          >
+            Description
+          </p>
+
+          <!-- Size Options -->
+          <div>
+            <label class="form-label"
+              >Select Size <span class="required">*</span></label
+            >
+            <div class="size-options" id="sizeOptionsContainer">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Quantity -->
+          <div class="quantity-selector">
+            <label>Quantity:</label>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" id="modalQtyMinus">
+                <i class="fas fa-minus"></i>
+              </button>
+              <span class="qty-value" id="modalQtyValue">1</span>
+              <button type="button" class="qty-btn" id="modalQtyPlus">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Special Instructions -->
+          <div class="form-group">
+            <label class="form-label"
+              >Special Instructions
+              <span style="color: var(--text-tertiary); font-weight: 400"
+                >(Optional)</span
+              ></label
+            >
+            <textarea
+              class="form-textarea"
+              id="modalSpecialInstructions"
+              rows="2"
+              placeholder='e.g., "No onions", "Extra spicy"'
+              style="min-height: 60px"
+            ></textarea>
+          </div>
+
+          <!-- Total -->
+          <div class="item-total">
+            <span class="total-label">Item Total:</span>
+            <span class="total-price" id="modalItemTotal">GH₵0.00</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="cancelAddCart">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="confirmAddCart">
+            <i class="fas fa-cart-plus"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item Detail Modal (Read More) -->
+    <div class="modal-overlay" id="itemDetailModal">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h3 id="detailItemName">Item Name</h3>
+          <button class="modal-close" id="closeItemDetailModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="item-detail-image" id="detailItemImage">
+            <span class="no-image"><i class="fas fa-utensils"></i></span>
+          </div>
+
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 1rem;
+              margin-bottom: 0.75rem;
+              flex-wrap: wrap;
+            "
+          >
+            <span class="badge badge-info" id="detailItemCategory"
+              >Category</span
+            >
+            <span
+              id="detailItemRating"
+              style="color: var(--warning); font-weight: 600"
+            >
+              <i class="fas fa-star"></i> 0.0
+            </span>
+            <span
+              style="font-size: 0.82rem; color: var(--text-secondary)"
+              id="detailItemPrepTime"
+            >
+              <i class="fas fa-clock"></i> 15 min
+            </span>
+            <span
+              style="font-size: 0.82rem; color: var(--text-secondary)"
+              id="detailItemOrders"
+            >
+              <i class="fas fa-shopping-bag"></i> 0 orders
+            </span>
+          </div>
+
+          <p
+            style="
+              font-size: 0.92rem;
+              color: var(--text-secondary);
+              line-height: 1.7;
+              margin-bottom: 1rem;
+            "
+            id="detailItemDescription"
+          >
+            Full description...
+          </p>
+
+          <!-- Sizes & Prices -->
+          <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem">
+            Sizes & Prices
+          </h4>
+          <div id="detailSizesContainer" style="margin-bottom: 1rem">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Reviews -->
+          <div class="item-reviews-section" id="detailReviewsSection">
+            <h4><i class="fas fa-star"></i> Reviews</h4>
+            <div id="detailReviewsList">
+              <p style="font-size: 0.85rem; color: var(--text-secondary)">
+                No reviews yet.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="closeItemDetailBtn">
+            Close
+          </button>
+          <button class="btn btn-primary" id="addToCartFromDetail">
+            <i class="fas fa-cart-plus"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Rating Modal -->
+    <div class="modal-overlay" id="ratingModal">
+      <div class="modal modal-sm rating-modal">
+        <div class="modal-header">
+          <h3>Rate Your Order</h3>
+          <button class="modal-close" id="closeRatingModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" style="text-align: center">
+          <p
+            style="
+              font-size: 0.9rem;
+              color: var(--text-secondary);
+              margin-bottom: 0.5rem;
+            "
+          >
+            Order <strong id="ratingOrderCode">UF-XXXX</strong>
+          </p>
+          <div class="star-rating" id="ratingStars">
+            <i class="fas fa-star star" data-rating="1"></i>
+            <i class="fas fa-star star" data-rating="2"></i>
+            <i class="fas fa-star star" data-rating="3"></i>
+            <i class="fas fa-star star" data-rating="4"></i>
+            <i class="fas fa-star star" data-rating="5"></i>
+          </div>
+          <p
+            style="
+              font-size: 0.85rem;
+              color: var(--text-secondary);
+              margin-bottom: 1rem;
+            "
+            id="ratingLabel"
+          >
+            Select a rating
+          </p>
+          <div class="form-group">
+            <textarea
+              class="form-textarea"
+              id="ratingComment"
+              rows="3"
+              placeholder="Share your experience (optional)..."
+              style="min-height: 80px"
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="cancelRating">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="submitRating" disabled>
+            <i class="fas fa-paper-plane"></i> Submit Rating
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal-overlay" id="receiptModal">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3>Order Receipt</h3>
+          <button class="modal-close" id="closeReceiptModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="receiptContent">
+          <!-- Populated by JS -->
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="closeReceiptBtn">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Budget Setup Modal -->
+    <div class="modal-overlay" id="budgetModal">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3 id="budgetModalTitle">Set Budget</h3>
+          <button class="modal-close" id="closeBudgetModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="budgetForm">
+            <div class="form-group">
+              <label class="form-label" for="budgetPeriod">Period</label>
+              <select class="form-select" id="budgetPeriod">
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="budgetAmount"
+                >Budget Amount (GH₵)</label
+              >
+              <input
+                type="number"
+                class="form-input"
+                id="budgetAmount"
+                placeholder="e.g., 100"
+                min="1"
+                step="0.01"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rollover unused budget?</label>
+              <div style="display: flex; gap: 1rem; margin-top: 0.25rem">
+                <label class="form-check">
+                  <input type="radio" name="rollover" value="1" />
+                  <span class="form-check-label">Yes</span>
+                </label>
+                <label class="form-check">
+                  <input type="radio" name="rollover" value="0" checked />
+                  <span class="form-check-label">No</span>
+                </label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="budgetThreshold"
+                >Alert Threshold: <span id="thresholdValue">80</span>%</label
+              >
+              <input
+                type="range"
+                id="budgetThreshold"
+                min="50"
+                max="100"
+                value="80"
+                style="width: 100%; accent-color: var(--primary)"
+              />
+              <span class="form-hint"
+                >You'll be notified when spending reaches this percentage</span
+              >
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="cancelBudget">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="saveBudget">
+            <i class="fas fa-save"></i> Save Budget
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Delete Account Modal -->
+    <div class="modal-overlay" id="deleteAccountModal">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3 style="color: var(--danger)">Delete Account</h3>
+          <button class="modal-close" id="closeDeleteModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" style="text-align: center">
+          <i
+            class="fas fa-exclamation-triangle"
+            style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem"
+          ></i>
+          <h4 style="margin-bottom: 0.5rem">Are you sure?</h4>
+          <p
+            style="
+              font-size: 0.88rem;
+              color: var(--text-secondary);
+              margin-bottom: 1rem;
+            "
+          >
+            This action is <strong>permanent</strong> and cannot be undone. All
+            your data, order history, and reviews will be permanently deleted.
+          </p>
+          <div class="form-group">
+            <label class="form-label" style="text-align: left"
+              >Type <strong>DELETE</strong> to confirm</label
+            >
+            <input
+              type="text"
+              class="form-input"
+              id="deleteConfirmInput"
+              placeholder='Type "DELETE"'
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="cancelDeleteAccount">
+            Cancel
+          </button>
+          <button class="btn btn-danger" id="confirmDeleteAccount" disabled>
+            <i class="fas fa-trash-alt"></i> Delete My Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    <!-- Report / Dispute Modal -->
+    <div class="modal-overlay" id="reportModal">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3 id="reportModalTitle">Report Issue</h3>
+          <button class="modal-close" id="closeReportModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="reportTargetType" />
+          <input type="hidden" id="reportTargetId" />
+
+          <div class="form-group">
+            <label class="form-label"
+              >Issue Type <span class="required">*</span></label
+            >
+            <select class="form-select" id="reportType">
+              <option value="">Select type...</option>
+              <!-- Populated by JS based on context -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Description <span class="required">*</span></label
+            >
+            <textarea
+              class="form-textarea"
+              id="reportDescription"
+              rows="4"
+              placeholder="Please describe the issue in detail..."
+              style="min-height: 100px"
+            >
+            </textarea>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-secondary)">
+            <i class="fas fa-shield-alt"></i> Your report is confidential and
+            will be reviewed by our team.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="cancelReport">
+            Cancel
+          </button>
+          <button class="btn btn-danger" id="submitReport">
+            <i class="fas fa-paper-plane"></i> Submit Report
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Support Ticket Modal -->
+    <div class="modal-overlay" id="supportTicketModal">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3>Contact Support</h3>
+          <button class="modal-close" id="closeSupportModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label"
+              >Subject <span class="required">*</span></label
+            >
+            <input
+              type="text"
+              class="form-input"
+              id="ticketSubject"
+              placeholder="Brief summary of your issue"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select class="form-select" id="ticketPriority">
+              <option value="low">Low</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Description <span class="required">*</span></label
+            >
+            <textarea
+              class="form-textarea"
+              id="ticketDescription"
+              rows="4"
+              placeholder="Describe your issue in detail..."
+              style="min-height: 100px"
+            >
+            </textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="cancelSupportTicket">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="submitSupportTicket">
+            <i class="fas fa-paper-plane"></i> Submit Ticket
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVASCRIPT  -->
+    <script src="/js/student-dashboard.js"></script>
+  </body>
+</html>

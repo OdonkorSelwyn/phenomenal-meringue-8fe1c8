@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard — UniFood</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="dashboard-layout">
+      <!--  SIDEBAR  -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-profile">
+          <div class="profile-avatar" id="sidebarAvatar">
+            <span id="sidebarAvatarLetter">A</span>
+          </div>
+          <div class="profile-name" id="sidebarName">Admin</div>
+          <div class="profile-role">Administrator</div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a class="nav-item active" data-section="dashboard"
+            ><i class="fas fa-tachometer-alt"></i> Dashboard</a
+          >
+          <a class="nav-item" data-section="users"
+            ><i class="fas fa-users"></i> Users</a
+          >
+          <a class="nav-item" data-section="vendors"
+            ><i class="fas fa-store"></i> Vendors</a
+          >
+          <a class="nav-item" data-section="orders"
+            ><i class="fas fa-receipt"></i> Orders</a
+          >
+          <a class="nav-item" data-section="analytics"
+            ><i class="fas fa-chart-bar"></i> Analytics</a
+          >
+          <a class="nav-item" data-section="menu"
+            ><i class="fas fa-utensils"></i> Menu & Categories</a
+          >
+          <div class="nav-divider"></div>
+          <a class="nav-item" data-section="support"
+            ><i class="fas fa-headset"></i> Support</a
+          >
+          <a class="nav-item" data-section="settings"
+            ><i class="fas fa-cog"></i> Settings</a
+          >
+          <a class="nav-item" data-section="audit"
+            ><i class="fas fa-clipboard-list"></i> Audit Log</a
+          >
+        </nav>
+
+        <div class="sidebar-footer">
+          <a class="nav-item" id="sidebarLogout"
+            ><i class="fas fa-sign-out-alt"></i> Log Out</a
+          >
+        </div>
+      </aside>
+
+      <!--  MAIN  -->
+      <main class="main-content" id="mainContent">
+        <header class="top-header">
+          <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle">
+              <i class="fas fa-bars"></i>
+            </button>
+            <span class="page-title" id="pageTitle">Dashboard</span>
+          </div>
+          <div class="header-right">
+            <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+              <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+            <div style="position: relative">
+              <button class="notification-bell" id="notifBell">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge hidden" id="notifBadge">0</span>
+              </button>
+              <div class="notification-dropdown" id="notifDropdown">
+                <div class="dropdown-header">
+                  <h4>Notifications</h4>
+                  <button class="btn btn-ghost btn-sm" id="markAllRead">
+                    Mark all read
+                  </button>
+                </div>
+                <div class="notification-list" id="notifList"></div>
+              </div>
+            </div>
+            <button class="logout-btn" id="headerLogout">
+              <i class="fas fa-sign-out-alt"></i>
+              <span class="logout-text">Logout</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="content-wrapper">
+          <!--  SECTION: DASHBOARD  -->
+          <section class="dashboard-section active" id="sectionDashboard">
+            <div class="stats-grid" id="dashStatsGrid">
+              <div class="stat-card">
+                <div class="stat-icon primary">
+                  <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Total Users</div>
+                  <div class="stat-value" id="dTotalUsers">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon success">
+                  <i class="fas fa-store"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Active Vendors</div>
+                  <div class="stat-value" id="dActiveVendors">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon warning">
+                  <i class="fas fa-hourglass-half"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Pending Approvals</div>
+                  <div class="stat-value" id="dPendingVendors">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon info">
+                  <i class="fas fa-shopping-bag"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Today's Orders</div>
+                  <div class="stat-value" id="dTodayOrders">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon danger">
+                  <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Total Revenue</div>
+                  <div class="stat-value" id="dTotalRevenue">GH₵0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon primary">
+                  <i class="fas fa-headset"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Open Tickets</div>
+                  <div class="stat-value" id="dOpenTickets">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+                margin-bottom: 1.5rem;
+              "
+            >
+              <div class="card">
+                <div class="card-header"><h3>Revenue Trend</h3></div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="dashRevenueChart"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3>Orders by Status</h3></div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="dashStatusChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Activity & Popular Items -->
+            <div
+              style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem"
+            >
+              <div class="card">
+                <div class="card-header"><h3>Recent Orders</h3></div>
+                <div
+                  class="card-body"
+                  id="dashRecentOrders"
+                  style="max-height: 400px; overflow-y: auto"
+                ></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3>Popular Items</h3></div>
+                <div class="card-body" id="dashPopularItems"></div>
+              </div>
+            </div>
+          </section>
+
+          <!--  SECTION: USERS  -->
+          <section class="dashboard-section" id="sectionUsers">
+            <div class="section-header">
+              <h2>User Management</h2>
+              <div style="display: flex; gap: 0.5rem">
+                <select
+                  id="userRoleFilter"
+                  class="form-select"
+                  style="width: auto"
+                >
+                  <option value="all">All Roles</option>
+                  <option value="student">Students</option>
+                  <option value="vendor">Vendors</option>
+                  <option value="admin">Admins</option>
+                </select>
+                <select
+                  id="userStatusFilter"
+                  class="form-select"
+                  style="width: auto"
+                >
+                  <option value="all">All Status</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="search-container">
+              <input
+                type="text"
+                class="search-input"
+                id="userSearch"
+                placeholder="Search by name, email, or ID..."
+              />
+              <i class="fas fa-search search-icon"></i>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table" id="usersTable">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                  <tr>
+                    <td
+                      colspan="6"
+                      class="text-center text-muted"
+                      style="padding: 2rem"
+                    >
+                      Loading users...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div
+              id="usersPagination"
+              style="
+                display: flex;
+                justify-content: center;
+                gap: 0.5rem;
+                margin-top: 1rem;
+              "
+            ></div>
+          </section>
+
+          <!-- SECTION: VENDORS  -->
+          <section class="dashboard-section" id="sectionVendors">
+            <div class="section-header">
+              <h2>Vendor Approvals</h2>
+            </div>
+
+            <div class="filter-tabs" id="vendorFilterTabs">
+              <button class="filter-tab active" data-status="pending">
+                Pending
+              </button>
+              <button class="filter-tab" data-status="approved">
+                Approved
+              </button>
+              <button class="filter-tab" data-status="rejected">
+                Rejected
+              </button>
+            </div>
+
+            <div id="vendorsContainer">
+              <div class="empty-state">
+                <i class="fas fa-store"></i>
+                <h3>Loading vendors...</h3>
+              </div>
+            </div>
+          </section>
+
+          <!--  SECTION: ORDERS  -->
+          <section class="dashboard-section" id="sectionOrders">
+            <div class="section-header">
+              <h2>Order Management</h2>
+              <div style="display: flex; gap: 0.5rem">
+                <select
+                  id="adminOrderStatus"
+                  class="form-select"
+                  style="width: auto"
+                >
+                  <option value="all">All Status</option>
+                  <option value="pending">Pending</option>
+                  <option value="preparing">Preparing</option>
+                  <option value="ready">Ready</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <select
+                  id="adminOrderPeriod"
+                  class="form-select"
+                  style="width: auto"
+                >
+                  <option value="">All Time</option>
+                  <option value="today">Today</option>
+                  <option value="7days">7 Days</option>
+                  <option value="30days">30 Days</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="search-container">
+              <input
+                type="text"
+                class="search-input"
+                id="adminOrderSearch"
+                placeholder="Search by order code, student, or vendor..."
+              />
+              <i class="fas fa-search search-icon"></i>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order Code</th>
+                    <th>Student</th>
+                    <th>Vendor</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="adminOrdersBody">
+                  <tr>
+                    <td
+                      colspan="7"
+                      class="text-center text-muted"
+                      style="padding: 2rem"
+                    >
+                      Loading orders...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div
+              id="adminOrdersPagination"
+              style="
+                display: flex;
+                justify-content: center;
+                gap: 0.5rem;
+                margin-top: 1rem;
+              "
+            ></div>
+          </section>
+
+          <!--  SECTION: ANALYTICS  -->
+          <section class="dashboard-section" id="sectionAnalytics">
+            <div class="section-header">
+              <h2>Platform Analytics</h2>
+              <select
+                id="adminAnalyticsPeriod"
+                class="form-select"
+                style="width: auto"
+              >
+                <option value="7days">7 Days</option>
+                <option value="30days" selected>30 Days</option>
+                <option value="90days">90 Days</option>
+                <option value="all">All Time</option>
+              </select>
+            </div>
+
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+                margin-bottom: 1.5rem;
+              "
+            >
+              <div class="card">
+                <div class="card-header"><h3>Daily Revenue</h3></div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="anRevenueChart"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3>Revenue by Category</h3></div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="anCategoryChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+                margin-bottom: 1.5rem;
+              "
+            >
+              <div class="card">
+                <div class="card-header"><h3>Top Vendors</h3></div>
+                <div class="card-body" id="anTopVendors"></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3>Peak Hours</h3></div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="anPeakChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem"
+            >
+              <div class="card">
+                <div class="card-header"><h3>Top Items</h3></div>
+                <div class="card-body" id="anTopItems"></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3>Most Active Students</h3></div>
+                <div class="card-body" id="anActiveStudents"></div>
+              </div>
+            </div>
+
+            <!-- Export -->
+            <div class="card" style="margin-top: 1.5rem">
+              <div class="card-header"><h3>Export Data</h3></div>
+              <div
+                class="card-body"
+                style="display: flex; gap: 1rem; flex-wrap: wrap"
+              >
+                <button class="btn btn-outline" onclick="exportData('orders')">
+                  <i class="fas fa-file-export"></i> Export Orders
+                </button>
+                <button class="btn btn-outline" onclick="exportData('vendors')">
+                  <i class="fas fa-file-export"></i> Export Vendors
+                </button>
+                <button
+                  class="btn btn-outline"
+                  onclick="exportData('students')"
+                >
+                  <i class="fas fa-file-export"></i> Export Students
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!--SECTION: MENU & CATEGORIES  -->
+          <section class="dashboard-section" id="sectionMenu">
+            <div class="section-header">
+              <h2>Menu & Categories</h2>
+            </div>
+
+            <!-- Category Management -->
+            <div class="card" style="margin-bottom: 1.5rem">
+              <div class="card-header">
+                <h3>Categories</h3>
+                <button class="btn btn-primary btn-sm" id="addCategoryBtn">
+                  <i class="fas fa-plus"></i> Add
+                </button>
+              </div>
+              <div class="card-body">
+                <div
+                  id="categoriesList"
+                  style="display: flex; flex-wrap: wrap; gap: 0.75rem"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Add Category Form (hidden by default) -->
+            <div
+              class="card hidden"
+              id="addCategoryForm"
+              style="margin-bottom: 1.5rem"
+            >
+              <div class="card-header"><h3>Add Category</h3></div>
+              <div class="card-body">
+                <div style="display: flex; gap: 1rem; align-items: flex-end">
+                  <div class="form-group" style="flex: 1; margin-bottom: 0">
+                    <label class="form-label">Name</label>
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="newCatName"
+                      placeholder="e.g. Smoothies"
+                    />
+                  </div>
+                  <div class="form-group" style="flex: 1; margin-bottom: 0">
+                    <label class="form-label">Icon (FontAwesome class)</label>
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="newCatIcon"
+                      placeholder="fas fa-blender"
+                      value="fas fa-utensils"
+                    />
+                  </div>
+                  <button class="btn btn-primary" id="saveCategoryBtn">
+                    <i class="fas fa-save"></i> Save
+                  </button>
+                  <button class="btn btn-ghost" id="cancelCategoryBtn">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- All Menu Items -->
+            <div class="card">
+              <div class="card-header">
+                <h3>All Menu Items</h3>
+                <div
+                  class="search-container"
+                  style="margin-bottom: 0; max-width: 300px"
+                >
+                  <input
+                    type="text"
+                    class="search-input"
+                    id="menuSearchInput"
+                    placeholder="Search items..."
+                  />
+                  <i class="fas fa-search search-icon"></i>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Vendor</th>
+                        <th>Category</th>
+                        <th>Available</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminMenuBody">
+                      <tr>
+                        <td
+                          colspan="5"
+                          class="text-center text-muted"
+                          style="padding: 2rem"
+                        >
+                          Loading...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!--  SECTION: SUPPORT -->
+          <section class="dashboard-section" id="sectionSupport">
+            <div class="section-header"><h2>Support & Feedback</h2></div>
+
+            <div class="tabs" id="supportTabs">
+              <button class="tab active" data-tab="disputes">Disputes</button>
+              <button class="tab" data-tab="reports">Reports</button>
+              <button class="tab" data-tab="tickets">Support Tickets</button>
+            </div>
+
+            <div id="supportContent">
+              <!-- Disputes -->
+              <div id="tabDisputes" class="support-tab-content">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Order</th>
+                        <th>Type</th>
+                        <th>Reporter</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="disputesBody">
+                      <tr>
+                        <td
+                          colspan="6"
+                          class="text-center text-muted"
+                          style="padding: 2rem"
+                        >
+                          Loading...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!-- Reports -->
+              <div id="tabReports" class="support-tab-content hidden">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Vendor</th>
+                        <th>Type</th>
+                        <th>Reporter</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="reportsBody">
+                      <tr>
+                        <td
+                          colspan="6"
+                          class="text-center text-muted"
+                          style="padding: 2rem"
+                        >
+                          Loading...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!-- Tickets -->
+              <div id="tabTickets" class="support-tab-content hidden">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Subject</th>
+                        <th>User</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ticketsBody">
+                      <tr>
+                        <td
+                          colspan="6"
+                          class="text-center text-muted"
+                          style="padding: 2rem"
+                        >
+                          Loading...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!--  SECTION: SETTINGS  -->
+          <section class="dashboard-section" id="sectionSettings">
+            <h2 style="margin-bottom: 1.5rem">Platform Settings</h2>
+            <div class="settings-section">
+              <!-- Platform Info -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-info-circle"></i> Platform Information
+                </div>
+                <div class="settings-group-body">
+                  <form id="platformSettingsForm">
+                    <div
+                      style="
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                        gap: 1rem;
+                      "
+                    >
+                      <div class="form-group">
+                        <label class="form-label">Platform Name</label>
+                        <input
+                          type="text"
+                          class="form-input"
+                          id="setPlatformName"
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Tagline</label>
+                        <input type="text" class="form-input" id="setTagline" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Contact Email</label>
+                        <input
+                          type="email"
+                          class="form-input"
+                          id="setContactEmail"
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Contact Phone</label>
+                        <input
+                          type="text"
+                          class="form-input"
+                          id="setContactPhone"
+                        />
+                      </div>
+                      <div class="form-group" style="grid-column: span 2">
+                        <label class="form-label">Physical Address</label>
+                        <input type="text" class="form-input" id="setAddress" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Primary Color</label>
+                        <input
+                          type="color"
+                          class="form-input"
+                          id="setPrimaryColor"
+                          style="height: 42px; padding: 4px"
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Secondary Color</label>
+                        <input
+                          type="color"
+                          class="form-input"
+                          id="setSecondaryColor"
+                          style="height: 42px; padding: 4px"
+                        />
+                      </div>
+                      <div class="form-group" style="grid-column: span 2">
+                        <label class="form-label">Footer Text</label>
+                        <input
+                          type="text"
+                          class="form-input"
+                          id="setFooterText"
+                        />
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-2">
+                      <i class="fas fa-save"></i> Save Settings
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Operating Hours -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-clock"></i> Operating Hours
+                </div>
+                <div class="settings-group-body" id="operatingHoursContainer">
+                  <p class="text-muted">Loading...</p>
+                </div>
+              </div>
+
+              <!-- Maintenance Mode -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-tools"></i> Maintenance Mode
+                </div>
+                <div class="settings-group-body">
+                  <div class="settings-item">
+                    <span class="settings-item-label"
+                      >Enable Maintenance Mode</span
+                    >
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="maintenanceToggle" />
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+                  <div class="form-group mt-2">
+                    <label class="form-label">Maintenance Message</label>
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="maintenanceMessage"
+                      placeholder="We're upgrading! Back soon..."
+                    />
+                  </div>
+                  <button class="btn btn-warning" id="saveMaintenanceBtn">
+                    <i class="fas fa-save"></i> Save
+                  </button>
+                </div>
+              </div>
+
+              <!-- Holidays -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-calendar-day"></i> Holidays
+                </div>
+                <div class="settings-group-body">
+                  <div
+                    style="
+                      display: flex;
+                      gap: 1rem;
+                      align-items: flex-end;
+                      margin-bottom: 1rem;
+                    "
+                  >
+                    <div class="form-group" style="flex: 1; margin-bottom: 0">
+                      <label class="form-label">Date</label>
+                      <input type="date" class="form-input" id="holidayDate" />
+                    </div>
+                    <div class="form-group" style="flex: 1; margin-bottom: 0">
+                      <label class="form-label">Name</label>
+                      <input
+                        type="text"
+                        class="form-input"
+                        id="holidayName"
+                        placeholder="e.g. Independence Day"
+                      />
+                    </div>
+                    <button class="btn btn-primary" id="addHolidayBtn">
+                      <i class="fas fa-plus"></i> Add
+                    </button>
+                  </div>
+                  <div id="holidaysList"></div>
+                </div>
+              </div>
+
+              <!-- Admin Password -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-lock"></i> Change Admin Password
+                </div>
+                <div class="settings-group-body">
+                  <form id="adminPasswordForm">
+                    <div class="form-group">
+                      <label class="form-label">Current Password</label>
+                      <input
+                        type="password"
+                        class="form-input"
+                        id="adminCurrentPass"
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">New Password</label>
+                      <input
+                        type="password"
+                        class="form-input"
+                        id="adminNewPass"
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Confirm Password</label>
+                      <input
+                        type="password"
+                        class="form-input"
+                        id="adminConfirmPass"
+                      />
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fas fa-save"></i> Change Password
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!--  SECTION: AUDIT LOG  -->
+          <section class="dashboard-section" id="sectionAudit">
+            <div class="section-header"><h2>Audit Log</h2></div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Action</th>
+                    <th>User</th>
+                    <th>Details</th>
+                    <th>IP</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogBody">
+                  <tr>
+                    <td
+                      colspan="5"
+                      class="text-center text-muted"
+                      style="padding: 2rem"
+                    >
+                      Loading...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div
+              id="auditPagination"
+              style="
+                display: flex;
+                justify-content: center;
+                gap: 0.5rem;
+                margin-top: 1rem;
+              "
+            ></div>
+          </section>
+        </div>
+        <!-- content-wrapper -->
+      </main>
+    </div>
+
+    <!--  MODAL: USER DETAIL -->
+    <div class="modal-overlay" id="userDetailModal">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h3>User Details</h3>
+          <button class="modal-close" onclick="closeModal('userDetailModal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="userDetailBody"></div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-outline-secondary"
+            onclick="closeModal('userDetailModal')"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: VENDOR REVIEW -->
+    <div class="modal-overlay" id="vendorReviewModal">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h3>Vendor Application</h3>
+          <button class="modal-close" onclick="closeModal('vendorReviewModal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="vendorReviewBody"></div>
+        <div class="modal-footer" id="vendorReviewFooter"></div>
+      </div>
+    </div>
+
+    <!--  MODAL: SUPPORT RESPONSE  -->
+    <div class="modal-overlay" id="supportModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="supportModalTitle">Respond</h3>
+          <button class="modal-close" onclick="closeModal('supportModal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="supportModalBody"></div>
+        <div class="modal-footer" id="supportModalFooter"></div>
+      </div>
+    </div>
+
+    <!--  MODAL: RESET PASSWORD RESULT  -->
+    <div class="modal-overlay" id="resetPassModal">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3>Password Reset</h3>
+          <button class="modal-close" onclick="closeModal('resetPassModal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="resetPassBody"></div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-primary"
+            onclick="closeModal('resetPassModal')"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/admin-dashboard.js"></script>
+  </body>
+</html>

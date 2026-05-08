@@ -1,0 +1,1852 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniFood — Student Sign Up</title>
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/css/main.css" />
+
+    <style>
+      body {
+        font-family: "Inter", var(--font-family);
+      }
+
+      /* Two-column name row */
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      @media (max-width: 480px) {
+        .form-row {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+      }
+
+      /* Alert Messages */
+      .alert {
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md);
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+        display: none;
+        align-items: flex-start;
+        gap: 0.5rem;
+        line-height: 1.4;
+      }
+
+      .alert.show {
+        display: flex;
+        animation: fadeInDown 0.3s ease;
+      }
+
+      .alert-error {
+        background: var(--danger-light);
+        color: var(--danger);
+        border: 1px solid rgba(231, 76, 60, 0.2);
+      }
+
+      .alert-success {
+        background: var(--success-light);
+        color: var(--success);
+        border: 1px solid rgba(39, 174, 96, 0.2);
+      }
+
+      .alert i {
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+
+      /* Loading button state */
+      .btn.loading {
+        pointer-events: none;
+        opacity: 0.8;
+      }
+
+      .btn.loading .btn-text {
+        visibility: hidden;
+      }
+
+      .btn.loading::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+      }
+
+      .btn {
+        position: relative;
+      }
+
+      /* Profile picture upload area */
+      .profile-upload-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .profile-preview-circle {
+        width: 90px;
+        height: 90px;
+        border-radius: var(--radius-full);
+        border: 3px dashed var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        background: var(--bg-tertiary);
+        position: relative;
+      }
+
+      .profile-preview-circle:hover {
+        border-color: var(--primary);
+        background: var(--primary-lighter);
+      }
+
+      .profile-preview-circle img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .profile-preview-circle .upload-icon {
+        font-size: 2rem;
+        color: var(--text-tertiary);
+        transition: color var(--transition-fast);
+      }
+
+      .profile-preview-circle:hover .upload-icon {
+        color: var(--primary);
+      }
+
+      .profile-preview-circle .remove-photo-btn {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--danger);
+        color: white;
+        border: 2px solid var(--bg-card);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        cursor: pointer;
+        transition: transform var(--transition-fast);
+        z-index: 2;
+      }
+
+      .profile-preview-circle .remove-photo-btn:hover {
+        transform: scale(1.15);
+      }
+
+      .profile-preview-circle.has-image .remove-photo-btn {
+        display: flex;
+      }
+
+      .profile-preview-circle.has-image {
+        border-style: solid;
+        border-color: var(--primary);
+      }
+
+      .profile-upload-text {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        text-align: center;
+      }
+
+      .profile-upload-text strong {
+        color: var(--primary);
+        cursor: pointer;
+      }
+
+      .profile-upload-text strong:hover {
+        text-decoration: underline;
+      }
+
+      /* Email availability indicator */
+      .email-status {
+        display: none;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.78rem;
+        margin-top: 0.3rem;
+        font-weight: 500;
+      }
+
+      .email-status.show {
+        display: flex;
+      }
+
+      .email-status.available {
+        color: var(--success);
+      }
+
+      .email-status.taken {
+        color: var(--danger);
+      }
+
+      .email-status.checking {
+        color: var(--text-secondary);
+      }
+
+      .email-status i {
+        font-size: 0.7rem;
+      }
+
+      /* Terms section styling */
+      .terms-section {
+        margin-top: 0.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-light);
+      }
+
+      .terms-section .form-check {
+        margin-bottom: 1.25rem;
+      }
+
+      .terms-section .form-check-label {
+        font-size: 0.82rem;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-page">
+      <!-- Back to Login -->
+      <a href="/login" class="auth-back">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back to Login</span>
+      </a>
+
+      <!-- Theme Toggle -->
+      <button
+        class="auth-theme-toggle"
+        id="themeToggle"
+        title="Toggle dark/light mode"
+        aria-label="Toggle theme"
+      >
+        <i class="fas fa-moon"></i>
+      </button>
+
+      <div class="auth-container wide">
+        <div class="auth-card">
+          <!-- Header -->
+          <div class="auth-header">
+            <a href="/" class="auth-logo">
+              <i class="fas fa-utensils"></i>
+              UniFood
+            </a>
+            <h2>Create Student Account</h2>
+            <p>Order food from your favorite campus vendors</p>
+          </div>
+
+          <!-- Form Body -->
+          <div class="auth-body">
+            <!-- Alert Area -->
+            <div class="alert alert-error" id="signupAlert">
+              <i class="fas fa-exclamation-circle"></i>
+              <span id="signupAlertText">Error message here</span>
+            </div>
+
+            <div class="alert alert-success" id="signupSuccessAlert">
+              <i class="fas fa-check-circle"></i>
+              <span id="signupSuccessText">Success message here</span>
+            </div>
+
+            <form id="studentSignupForm" novalidate>
+              <!-- Profile Picture (Optional) -->
+              <div class="form-group">
+                <label class="form-label"
+                  >Profile Picture
+                  <span style="color: var(--text-tertiary); font-weight: 400"
+                    >(Optional)</span
+                  ></label
+                >
+                <div class="profile-upload-area">
+                  <div
+                    class="profile-preview-circle"
+                    id="profilePreviewCircle"
+                    title="Click to upload photo"
+                  >
+                    <i class="fas fa-camera upload-icon" id="uploadIcon"></i>
+                    <img
+                      id="profilePreviewImg"
+                      src=""
+                      alt="Profile preview"
+                      style="display: none"
+                    />
+                    <button
+                      type="button"
+                      class="remove-photo-btn"
+                      id="removePhotoBtn"
+                      title="Remove photo"
+                    >
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                  <div class="profile-upload-text">
+                    <strong id="uploadClickText">Click to upload</strong> or
+                    drag and drop<br />
+                    JPEG, PNG, or WebP up to 5MB
+                  </div>
+                </div>
+                <input
+                  type="file"
+                  id="profileImageInput"
+                  name="profile_image"
+                  accept="image/jpeg,image/png,image/webp"
+                  style="display: none"
+                />
+              </div>
+
+              <!-- First Name & Last Name -->
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="firstName">
+                    First Name <span class="required">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="firstName"
+                      name="first_name"
+                      placeholder="Enter first name"
+                      autocomplete="given-name"
+                      required
+                    />
+                    <i class="fas fa-user input-icon"></i>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="lastName">
+                    Last Name <span class="required">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="lastName"
+                      name="last_name"
+                      placeholder="Enter last name"
+                      autocomplete="family-name"
+                      required
+                    />
+                    <i class="fas fa-user input-icon"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Phone Number -->
+              <div class="form-group">
+                <label class="form-label" for="phone">
+                  Phone Number <span class="required">*</span>
+                </label>
+                <div class="input-group">
+                  <input
+                    type="tel"
+                    class="form-input"
+                    id="phone"
+                    name="phone"
+                    placeholder="+233 XX XXX XXXX"
+                    autocomplete="tel"
+                    required
+                  />
+                  <i class="fas fa-phone input-icon"></i>
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="form-group">
+                <label class="form-label" for="email">
+                  Email Address <span class="required">*</span>
+                </label>
+                <div class="input-group">
+                  <input
+                    type="email"
+                    class="form-input"
+                    id="email"
+                    name="email"
+                    placeholder="you@university.edu"
+                    autocomplete="email"
+                    required
+                  />
+                  <i class="fas fa-envelope input-icon"></i>
+                </div>
+                <div class="email-status" id="emailStatus">
+                  <i class="fas fa-circle-notch fa-spin"></i>
+                  <span id="emailStatusText">Checking availability...</span>
+                </div>
+              </div>
+
+              <!-- Password -->
+              <div class="form-group">
+                <label class="form-label" for="password">
+                  Password <span class="required">*</span>
+                </label>
+                <div class="input-group">
+                  <input
+                    type="password"
+                    class="form-input"
+                    id="password"
+                    name="password"
+                    placeholder="Create a strong password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <i class="fas fa-lock input-icon"></i>
+                  <span
+                    class="input-icon-right"
+                    id="togglePassword"
+                    title="Show password"
+                  >
+                    <i class="fas fa-eye"></i>
+                  </span>
+                </div>
+
+                <!-- Password Strength Bar -->
+                <div
+                  class="password-strength"
+                  id="passwordStrength"
+                  style="display: none"
+                >
+                  <div class="strength-bar-container">
+                    <div class="strength-bar-segment" id="seg1"></div>
+                    <div class="strength-bar-segment" id="seg2"></div>
+                    <div class="strength-bar-segment" id="seg3"></div>
+                    <div class="strength-bar-segment" id="seg4"></div>
+                    <div class="strength-bar-segment" id="seg5"></div>
+                  </div>
+                  <span class="strength-text" id="strengthText"></span>
+
+                  <!-- Password Requirements Checklist -->
+                  <ul class="password-requirements" id="passwordRequirements">
+                    <li id="reqLength">
+                      <i class="fas fa-circle"></i> At least 8 characters
+                    </li>
+                    <li id="reqUpper">
+                      <i class="fas fa-circle"></i> One uppercase letter (A-Z)
+                    </li>
+                    <li id="reqLower">
+                      <i class="fas fa-circle"></i> One lowercase letter (a-z)
+                    </li>
+                    <li id="reqNumber">
+                      <i class="fas fa-circle"></i> One number (0-9)
+                    </li>
+                    <li id="reqSpecial">
+                      <i class="fas fa-circle"></i> One special character
+                      (!@#$%...)
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Confirm Password -->
+              <div class="form-group">
+                <label class="form-label" for="confirmPassword">
+                  Confirm Password <span class="required">*</span>
+                </label>
+                <div class="input-group">
+                  <input
+                    type="password"
+                    class="form-input"
+                    id="confirmPassword"
+                    name="confirm_password"
+                    placeholder="Re-enter your password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <i class="fas fa-lock input-icon"></i>
+                  <span
+                    class="input-icon-right"
+                    id="toggleConfirmPassword"
+                    title="Show password"
+                  >
+                    <i class="fas fa-eye"></i>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Terms & Privacy -->
+              <div class="terms-section">
+                <label class="form-check">
+                  <input
+                    type="checkbox"
+                    id="termsCheckbox"
+                    name="terms_agreed"
+                    required
+                  />
+                  <span class="form-check-label">
+                    I agree to the
+                    <a href="/terms" target="_blank">Terms of Service</a> and
+                    <a href="/privacy" target="_blank">Privacy Policy</a>. I
+                    confirm that I am at least 18 years old and that the
+                    information provided is accurate.
+                  </span>
+                </label>
+              </div>
+
+              <!-- Submit Button -->
+              <button
+                type="submit"
+                class="btn btn-primary btn-block btn-lg"
+                id="signupBtn"
+              >
+                <span class="btn-text">
+                  <i class="fas fa-user-plus"></i> Create Account
+                </span>
+              </button>
+            </form>
+          </div>
+          <!-- end .auth-body -->
+
+          <!-- Footer -->
+          <div class="auth-footer">
+            Already have an account?
+            <a href="/login">Log In</a>
+          </div>
+        </div>
+        <!-- end .auth-card -->
+      </div>
+      <!-- end .auth-container -->
+    </div>
+    <!-- end .auth-page -->
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================
+         JAVASCRIPT
+         ============================================ -->
+    <script>
+      console.log("[SIGNUP-STUDENT] Page script initializing...");
+
+      // ============================================================
+      // 1. THEME TOGGLE
+      // ============================================================
+      const themeToggle = document.getElementById("themeToggle");
+      const html = document.documentElement;
+
+      function loadTheme() {
+        const saved = localStorage.getItem("unifood-theme") || "light";
+        html.setAttribute("data-theme", saved);
+        themeToggle.querySelector("i").className =
+          saved === "dark" ? "fas fa-sun" : "fas fa-moon";
+        console.log(`[THEME] Loaded theme: ${saved}`);
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const current = html.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        localStorage.setItem("unifood-theme", next);
+        themeToggle.querySelector("i").className =
+          next === "dark" ? "fas fa-sun" : "fas fa-moon";
+        console.log(`[THEME] Switched to: ${next}`);
+      });
+
+      loadTheme();
+
+      // ============================================================
+      // 2. DOM REFERENCES
+      // ============================================================
+      const form = document.getElementById("studentSignupForm");
+      const signupBtn = document.getElementById("signupBtn");
+      const firstName = document.getElementById("firstName");
+      const lastName = document.getElementById("lastName");
+      const phone = document.getElementById("phone");
+      const email = document.getElementById("email");
+      const password = document.getElementById("password");
+      const confirmPassword = document.getElementById("confirmPassword");
+      const termsCheckbox = document.getElementById("termsCheckbox");
+      const profileImageInput = document.getElementById("profileImageInput");
+      const profilePreviewCircle = document.getElementById(
+        "profilePreviewCircle",
+      );
+      const profilePreviewImg = document.getElementById("profilePreviewImg");
+      const uploadIcon = document.getElementById("uploadIcon");
+      const removePhotoBtn = document.getElementById("removePhotoBtn");
+      const uploadClickText = document.getElementById("uploadClickText");
+
+      console.log("[SIGNUP-STUDENT] DOM references acquired");
+
+      // ============================================================
+      // 3. TOAST HELPER
+      // ============================================================
+      function showToast(type, title, message, duration = 4000) {
+        const container = document.getElementById("toastContainer");
+        const icons = {
+          success: "fas fa-check-circle",
+          error: "fas fa-exclamation-circle",
+          warning: "fas fa-exclamation-triangle",
+          info: "fas fa-info-circle",
+        };
+
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+                <i class="${icons[type] || icons.info} toast-icon"></i>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" aria-label="Close notification"><i class="fas fa-times"></i></button>
+                <div class="toast-progress"></div>
+            `;
+
+        container.appendChild(toast);
+        console.log(`[TOAST] ${type}: ${title}`);
+
+        toast.querySelector(".toast-close").addEventListener("click", () => {
+          toast.style.animation = "fadeIn 0.3s ease reverse";
+          setTimeout(() => toast.remove(), 300);
+        });
+
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.style.animation = "fadeIn 0.3s ease reverse";
+            setTimeout(() => toast.remove(), 300);
+          }
+        }, duration);
+      }
+
+      // ============================================================
+      // 4. ALERT HELPERS
+      // ============================================================
+      function showAlert(alertId, message) {
+        const alert = document.getElementById(alertId);
+        const textEl = alert.querySelector("span");
+        if (textEl) textEl.textContent = message;
+        alert.classList.add("show");
+        // Scroll to alert
+        alert.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        console.log(`[ALERT] Shown (${alertId}): ${message}`);
+      }
+
+      function hideAlert(alertId) {
+        const alert = document.getElementById(alertId);
+        if (alert) alert.classList.remove("show");
+      }
+
+      // ============================================================
+      // 5. INPUT VALIDATION HELPERS
+      // ============================================================
+      function setInputError(input, message) {
+        input.classList.add("error");
+        input.classList.remove("success");
+        const existingError = input
+          .closest(".form-group")
+          .querySelector(".form-error");
+        if (existingError) existingError.remove();
+        if (message) {
+          const errorEl = document.createElement("span");
+          errorEl.className = "form-error";
+          errorEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+          // Insert after input-group
+          const inputGroup = input.closest(".input-group");
+          if (inputGroup) {
+            inputGroup.after(errorEl);
+          } else {
+            input.after(errorEl);
+          }
+        }
+      }
+
+      function clearInputError(input) {
+        input.classList.remove("error");
+        const existingError = input
+          .closest(".form-group")
+          .querySelector(".form-error");
+        if (existingError) existingError.remove();
+      }
+
+      function setInputSuccess(input) {
+        input.classList.remove("error");
+        input.classList.add("success");
+        const existingError = input
+          .closest(".form-group")
+          .querySelector(".form-error");
+        if (existingError) existingError.remove();
+      }
+
+      // ============================================================
+      // 6. VALIDATION FUNCTIONS
+      // ============================================================
+      function validateNameField(value) {
+        if (!value || !value.trim())
+          return { valid: false, message: "This field is required" };
+        const nameRegex = /^[a-zA-ZÀ-ÿ\s'\-]{2,50}$/;
+        if (!nameRegex.test(value.trim())) {
+          // Check specifically for numbers
+          if (/[0-9]/.test(value)) {
+            return { valid: false, message: "Name cannot contain numbers" };
+          }
+          if (/[!@#$%^&*()_+=\[\]{};:"\\|,.<>\/?`~]/.test(value)) {
+            return {
+              valid: false,
+              message: "Name cannot contain special characters",
+            };
+          }
+          if (value.trim().length < 2) {
+            return {
+              valid: false,
+              message: "Name must be at least 2 characters",
+            };
+          }
+          return {
+            valid: false,
+            message: "Please enter a valid name (letters only)",
+          };
+        }
+        return { valid: true };
+      }
+
+      function validateEmailFormat(value) {
+        if (!value || !value.trim())
+          return { valid: false, message: "Email is required" };
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!emailRegex.test(value.trim())) {
+          return {
+            valid: false,
+            message: "Please enter a valid email address",
+          };
+        }
+        return { valid: true };
+      }
+
+      function validatePhoneFormat(value) {
+        if (!value || !value.trim())
+          return { valid: false, message: "Phone number is required" };
+        const phoneRegex = /^\+?[\d\s\-()]{10,15}$/;
+        if (!phoneRegex.test(value.trim())) {
+          return {
+            valid: false,
+            message: "Please enter a valid phone number (10-15 digits)",
+          };
+        }
+        return { valid: true };
+      }
+
+      function validatePasswordStrength(value) {
+        if (!value) return { valid: false, strength: 0, checks: {} };
+
+        const checks = {
+          minLength: value.length >= 8,
+          hasUpper: /[A-Z]/.test(value),
+          hasLower: /[a-z]/.test(value),
+          hasNumber: /[0-9]/.test(value),
+          hasSpecial: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/.test(value),
+        };
+
+        const strength = Object.values(checks).filter(Boolean).length;
+        return { valid: strength === 5, strength, checks };
+      }
+
+      // ============================================================
+      // 7. REAL-TIME FIELD VALIDATION
+      // ============================================================
+
+      // --- First Name ---
+      firstName.addEventListener("input", () => {
+        const val = firstName.value;
+        // Block numbers in real-time
+        if (/[0-9]/.test(val)) {
+          firstName.value = val.replace(/[0-9]/g, "");
+          showToast(
+            "warning",
+            "Invalid Character",
+            "Numbers are not allowed in names.",
+          );
+          return;
+        }
+        if (firstName.classList.contains("error")) {
+          const result = validateNameField(val);
+          if (result.valid) setInputSuccess(firstName);
+        }
+      });
+
+      firstName.addEventListener("blur", () => {
+        const result = validateNameField(firstName.value);
+        if (!firstName.value.trim()) {
+          clearInputError(firstName);
+          return;
+        }
+        if (!result.valid) {
+          setInputError(firstName, result.message);
+        } else {
+          setInputSuccess(firstName);
+        }
+      });
+
+      // --- Last Name ---
+      lastName.addEventListener("input", () => {
+        const val = lastName.value;
+        if (/[0-9]/.test(val)) {
+          lastName.value = val.replace(/[0-9]/g, "");
+          showToast(
+            "warning",
+            "Invalid Character",
+            "Numbers are not allowed in names.",
+          );
+          return;
+        }
+        if (lastName.classList.contains("error")) {
+          const result = validateNameField(val);
+          if (result.valid) setInputSuccess(lastName);
+        }
+      });
+
+      lastName.addEventListener("blur", () => {
+        const result = validateNameField(lastName.value);
+        if (!lastName.value.trim()) {
+          clearInputError(lastName);
+          return;
+        }
+        if (!result.valid) {
+          setInputError(lastName, result.message);
+        } else {
+          setInputSuccess(lastName);
+        }
+      });
+
+      // --- Phone ---
+      phone.addEventListener("blur", () => {
+        if (!phone.value.trim()) {
+          clearInputError(phone);
+          return;
+        }
+        const result = validatePhoneFormat(phone.value);
+        if (!result.valid) {
+          setInputError(phone, result.message);
+        } else {
+          setInputSuccess(phone);
+        }
+      });
+
+      phone.addEventListener("input", () => {
+        if (phone.classList.contains("error")) {
+          const result = validatePhoneFormat(phone.value);
+          if (result.valid) setInputSuccess(phone);
+        }
+      });
+
+      // --- Email (with availability check) ---
+      let emailCheckTimeout = null;
+      const emailStatus = document.getElementById("emailStatus");
+      const emailStatusText = document.getElementById("emailStatusText");
+
+      email.addEventListener("input", () => {
+        // Clear previous timeout
+        if (emailCheckTimeout) clearTimeout(emailCheckTimeout);
+
+        const value = email.value.trim();
+
+        if (email.classList.contains("error")) {
+          const result = validateEmailFormat(value);
+          if (result.valid) clearInputError(email);
+        }
+
+        // Hide status if empty or invalid format
+        const formatResult = validateEmailFormat(value);
+        if (!value || !formatResult.valid) {
+          emailStatus.classList.remove("show");
+          return;
+        }
+
+        // Show checking status
+        emailStatus.className = "email-status show checking";
+        emailStatus.querySelector("i").className =
+          "fas fa-circle-notch fa-spin";
+        emailStatusText.textContent = "Checking availability...";
+
+        // Debounced availability check
+        emailCheckTimeout = setTimeout(async () => {
+          console.log(`[SIGNUP-STUDENT] Checking email availability: ${value}`);
+          try {
+            const response = await fetch("/api/auth/check-email", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: value }),
+            });
+            const data = await response.json();
+
+            if (data.available) {
+              emailStatus.className = "email-status show available";
+              emailStatus.querySelector("i").className = "fas fa-check-circle";
+              emailStatusText.textContent = "Email is available";
+              setInputSuccess(email);
+              console.log(`[SIGNUP-STUDENT] Email available: ${value}`);
+            } else {
+              emailStatus.className = "email-status show taken";
+              emailStatus.querySelector("i").className = "fas fa-times-circle";
+              emailStatusText.textContent = "This email is already registered";
+              setInputError(email, "An account with this email already exists");
+              console.log(`[SIGNUP-STUDENT] Email taken: ${value}`);
+            }
+          } catch (err) {
+            console.error("[SIGNUP-STUDENT] Email check error:", err);
+            emailStatus.classList.remove("show");
+          }
+        }, 600);
+      });
+
+      email.addEventListener("blur", () => {
+        if (!email.value.trim()) {
+          clearInputError(email);
+          emailStatus.classList.remove("show");
+          return;
+        }
+        const result = validateEmailFormat(email.value);
+        if (!result.valid) {
+          setInputError(email, result.message);
+          emailStatus.classList.remove("show");
+        }
+      });
+
+      // ============================================================
+      // 8. PASSWORD STRENGTH BAR
+      // ============================================================
+      const passwordStrengthContainer =
+        document.getElementById("passwordStrength");
+      const strengthText = document.getElementById("strengthText");
+      const segments = [
+        document.getElementById("seg1"),
+        document.getElementById("seg2"),
+        document.getElementById("seg3"),
+        document.getElementById("seg4"),
+        document.getElementById("seg5"),
+      ];
+      const reqLength = document.getElementById("reqLength");
+      const reqUpper = document.getElementById("reqUpper");
+      const reqLower = document.getElementById("reqLower");
+      const reqNumber = document.getElementById("reqNumber");
+      const reqSpecial = document.getElementById("reqSpecial");
+
+      const strengthLabels = [
+        "",
+        "Very Weak",
+        "Weak",
+        "Fair",
+        "Strong",
+        "Very Strong",
+      ];
+
+      function updatePasswordStrength(value) {
+        if (!value) {
+          passwordStrengthContainer.style.display = "none";
+          return;
+        }
+
+        passwordStrengthContainer.style.display = "block";
+        const result = validatePasswordStrength(value);
+        const { strength, checks } = result;
+
+        // Update segments
+        segments.forEach((seg, index) => {
+          seg.className = "strength-bar-segment";
+          if (index < strength) {
+            seg.classList.add("active", `strength-${strength}`);
+          }
+        });
+
+        // Update text
+        strengthText.textContent = strengthLabels[strength] || "";
+        strengthText.className = `strength-text strength-${strength}`;
+
+        // Update requirements checklist
+        updateRequirement(reqLength, checks.minLength);
+        updateRequirement(reqUpper, checks.hasUpper);
+        updateRequirement(reqLower, checks.hasLower);
+        updateRequirement(reqNumber, checks.hasNumber);
+        updateRequirement(reqSpecial, checks.hasSpecial);
+
+        console.log(`[SIGNUP-STUDENT] Password strength: ${strength}/5`);
+      }
+
+      function updateRequirement(element, met) {
+        if (met) {
+          element.classList.add("met");
+          element.querySelector("i").className = "fas fa-check-circle";
+        } else {
+          element.classList.remove("met");
+          element.querySelector("i").className = "fas fa-circle";
+        }
+      }
+
+      password.addEventListener("input", () => {
+        updatePasswordStrength(password.value);
+
+        // Also check confirm password match if it has a value
+        if (confirmPassword.value) {
+          if (confirmPassword.value !== password.value) {
+            setInputError(confirmPassword, "Passwords do not match");
+          } else {
+            setInputSuccess(confirmPassword);
+          }
+        }
+
+        if (password.classList.contains("error") && password.value) {
+          const result = validatePasswordStrength(password.value);
+          if (result.valid) clearInputError(password);
+        }
+      });
+
+      password.addEventListener("blur", () => {
+        if (!password.value) {
+          clearInputError(password);
+          passwordStrengthContainer.style.display = "none";
+          return;
+        }
+        const result = validatePasswordStrength(password.value);
+        if (!result.valid) {
+          setInputError(password, "Password does not meet all requirements");
+        }
+      });
+
+      // --- Confirm Password ---
+      confirmPassword.addEventListener("input", () => {
+        if (!confirmPassword.value) {
+          clearInputError(confirmPassword);
+          return;
+        }
+        if (confirmPassword.value !== password.value) {
+          setInputError(confirmPassword, "Passwords do not match");
+        } else {
+          setInputSuccess(confirmPassword);
+        }
+      });
+
+      confirmPassword.addEventListener("blur", () => {
+        if (!confirmPassword.value) {
+          clearInputError(confirmPassword);
+          return;
+        }
+        if (confirmPassword.value !== password.value) {
+          setInputError(confirmPassword, "Passwords do not match");
+        } else {
+          setInputSuccess(confirmPassword);
+        }
+      });
+
+      // ============================================================
+      // 9. PASSWORD VISIBILITY TOGGLES
+      // ============================================================
+      const togglePassword = document.getElementById("togglePassword");
+      const toggleConfirmPassword = document.getElementById(
+        "toggleConfirmPassword",
+      );
+
+      togglePassword.addEventListener("click", () => {
+        const isPassword = password.type === "password";
+        password.type = isPassword ? "text" : "password";
+        togglePassword.querySelector("i").className = isPassword
+          ? "fas fa-eye-slash"
+          : "fas fa-eye";
+        togglePassword.title = isPassword ? "Hide password" : "Show password";
+        console.log(
+          `[SIGNUP-STUDENT] Password visibility: ${isPassword ? "shown" : "hidden"}`,
+        );
+      });
+
+      toggleConfirmPassword.addEventListener("click", () => {
+        const isPassword = confirmPassword.type === "password";
+        confirmPassword.type = isPassword ? "text" : "password";
+        toggleConfirmPassword.querySelector("i").className = isPassword
+          ? "fas fa-eye-slash"
+          : "fas fa-eye";
+        toggleConfirmPassword.title = isPassword
+          ? "Hide password"
+          : "Show password";
+      });
+
+      // ============================================================
+      // 10. PROFILE PICTURE UPLOAD
+      // ============================================================
+      let selectedProfileFile = null;
+
+      // Click to upload
+      profilePreviewCircle.addEventListener("click", (e) => {
+        // Don't trigger file picker when clicking remove button
+        if (e.target.closest(".remove-photo-btn")) return;
+        profileImageInput.click();
+        console.log("[SIGNUP-STUDENT] Profile upload area clicked");
+      });
+
+      uploadClickText.addEventListener("click", () => {
+        profileImageInput.click();
+      });
+
+      // Handle file selection
+      profileImageInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        console.log(
+          `[SIGNUP-STUDENT] File selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB)`,
+        );
+
+        // Validate file type
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedTypes.includes(file.type)) {
+          showToast(
+            "error",
+            "Invalid File Type",
+            "Please upload a JPEG, PNG, or WebP image.",
+          );
+          profileImageInput.value = "";
+          return;
+        }
+
+        // Validate file size (5MB)
+        if (file.size > 5 * 1024 * 1024) {
+          showToast("error", "File Too Large", "Image must be less than 5MB.");
+          profileImageInput.value = "";
+          return;
+        }
+
+        // Show preview
+        selectedProfileFile = file;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          profilePreviewImg.src = event.target.result;
+          profilePreviewImg.style.display = "block";
+          uploadIcon.style.display = "none";
+          profilePreviewCircle.classList.add("has-image");
+          console.log("[SIGNUP-STUDENT] Profile preview displayed");
+        };
+        reader.readAsDataURL(file);
+
+        showToast(
+          "success",
+          "Photo Selected",
+          `${file.name} ready for upload.`,
+        );
+      });
+
+      // Remove photo
+      removePhotoBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedProfileFile = null;
+        profileImageInput.value = "";
+        profilePreviewImg.src = "";
+        profilePreviewImg.style.display = "none";
+        uploadIcon.style.display = "block";
+        profilePreviewCircle.classList.remove("has-image");
+        console.log("[SIGNUP-STUDENT] Profile photo removed");
+        showToast("info", "Photo Removed", "Profile photo has been cleared.");
+      });
+
+      // Drag and drop support
+      profilePreviewCircle.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        profilePreviewCircle.style.borderColor = "var(--primary)";
+        profilePreviewCircle.style.background = "var(--primary-lighter)";
+      });
+
+      profilePreviewCircle.addEventListener("dragleave", () => {
+        if (!profilePreviewCircle.classList.contains("has-image")) {
+          profilePreviewCircle.style.borderColor = "";
+          profilePreviewCircle.style.background = "";
+        }
+      });
+
+      profilePreviewCircle.addEventListener("drop", (e) => {
+        e.preventDefault();
+        profilePreviewCircle.style.borderColor = "";
+        profilePreviewCircle.style.background = "";
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          profileImageInput.files = files;
+          profileImageInput.dispatchEvent(new Event("change"));
+        }
+      });
+
+      // ============================================================
+      // 11. FORM SUBMISSION
+      // ============================================================
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        console.log("[SIGNUP-STUDENT] ── Form submitted ──");
+
+        // Hide previous alerts
+        hideAlert("signupAlert");
+        hideAlert("signupSuccessAlert");
+
+        // ---- Client-side validation ----
+        let hasErrors = false;
+        let firstErrorField = null;
+
+        // First Name
+        const fnResult = validateNameField(firstName.value);
+        if (!fnResult.valid) {
+          setInputError(firstName, fnResult.message);
+          hasErrors = true;
+          if (!firstErrorField) firstErrorField = firstName;
+        } else {
+          setInputSuccess(firstName);
+        }
+
+        // Last Name
+        const lnResult = validateNameField(lastName.value);
+        if (!lnResult.valid) {
+          setInputError(lastName, lnResult.message);
+          hasErrors = true;
+          if (!firstErrorField) firstErrorField = lastName;
+        } else {
+          setInputSuccess(lastName);
+        }
+
+        // Phone
+        const phoneResult = validatePhoneFormat(phone.value);
+        if (!phoneResult.valid) {
+          setInputError(phone, phoneResult.message);
+          hasErrors = true;
+          if (!firstErrorField) firstErrorField = phone;
+        } else {
+          setInputSuccess(phone);
+        }
+
+        // Email
+        const emailResult = validateEmailFormat(email.value);
+        if (!emailResult.valid) {
+          setInputError(email, emailResult.message);
+          hasErrors = true;
+          if (!firstErrorField) firstErrorField = email;
+        } else {
+          // Check if email was marked as taken
+          const emailStatusEl = document.getElementById("emailStatus");
+          if (emailStatusEl.classList.contains("taken")) {
+            setInputError(email, "This email is already registered");
+            hasErrors = true;
+            if (!firstErrorField) firstErrorField = email;
+          } else {
+            setInputSuccess(email);
+          }
+        }
+
+        // Password
+        const pwResult = validatePasswordStrength(password.value);
+        if (!password.value) {
+          setInputError(password, "Password is required");
+          hasErrors = true;
+          if (!firstErrorField) firstErrorField = password;
+        } else if (!pwResult.valid) {
+          setInputError(password, "Password does not meet all requirements");
+          hasErrors = true;
+          if (!firstErrorField) firstErrorField = password;
+        } else {
+          setInputSuccess(password);
+        }
+
+        // Confirm Password
+        if (!confirmPassword.value) {
+          setInputError(confirmPassword, "Please confirm your password");
+          hasErrors = true;
+          if (!firstErrorField) firstErrorField = confirmPassword;
+        } else if (confirmPassword.value !== password.value) {
+          setInputError(confirmPassword, "Passwords do not match");
+          hasErrors = true;
+          if (!firstErrorField) firstErrorField = confirmPassword;
+        } else {
+          setInputSuccess(confirmPassword);
+        }
+
+        // Terms
+        if (!termsCheckbox.checked) {
+          hasErrors = true;
+          if (!firstErrorField) firstErrorField = termsCheckbox;
+          showToast(
+            "warning",
+            "Terms Required",
+            "You must agree to the Terms of Service and Privacy Policy.",
+          );
+          // Highlight the checkbox area
+          termsCheckbox.closest(".form-check").style.outline =
+            "2px solid var(--danger)";
+          termsCheckbox.closest(".form-check").style.borderRadius =
+            "var(--radius-md)";
+          termsCheckbox.closest(".form-check").style.padding = "0.5rem";
+          setTimeout(() => {
+            termsCheckbox.closest(".form-check").style.outline = "";
+            termsCheckbox.closest(".form-check").style.padding = "";
+          }, 3000);
+        }
+
+        if (hasErrors) {
+          console.log("[SIGNUP-STUDENT] Client-side validation failed");
+          showAlert(
+            "signupAlert",
+            "Please fix the errors below and try again.",
+          );
+          if (firstErrorField) {
+            firstErrorField.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
+            firstErrorField.focus();
+          }
+          return;
+        }
+
+        // ---- Build FormData (for file upload support) ----
+        const formData = new FormData();
+        formData.append("first_name", firstName.value.trim());
+        formData.append("last_name", lastName.value.trim());
+        formData.append("phone", phone.value.trim());
+        formData.append("email", email.value.trim().toLowerCase());
+        formData.append("password", password.value);
+        formData.append("terms_agreed", "true");
+
+        if (selectedProfileFile) {
+          formData.append("profile_image", selectedProfileFile);
+          console.log("[SIGNUP-STUDENT] Including profile image in submission");
+        }
+
+        // ---- Submit to server ----
+        signupBtn.classList.add("loading");
+        signupBtn.disabled = true;
+        console.log("[SIGNUP-STUDENT] Sending signup request...");
+
+        try {
+          const response = await fetch("/api/auth/signup/student", {
+            method: "POST",
+            body: formData,
+          });
+
+          // Check if server sent JSON
+          const contentType = response.headers.get("content-type");
+          let data;
+          if (contentType && contentType.includes("application/json")) {
+            data = await response.json();
+          } else {
+            throw new Error("Server returned non-JSON response");
+          }
+
+          console.log("[SIGNUP-STUDENT] Server response:", {
+            status: response.status,
+            data,
+          });
+
+          if (response.ok && data.success) {
+            // ---- Success ----
+            console.log(`[SIGNUP-STUDENT] ✓ Account created: ${data.uniqueId}`);
+
+            showAlert(
+              "signupSuccessAlert",
+              data.message || "Account created successfully!",
+            );
+            showToast(
+              "success",
+              "Account Created! 🎉",
+              `Your student ID is ${data.uniqueId}. Redirecting to login...`,
+            );
+
+            // Disable form
+            form
+              .querySelectorAll("input, button")
+              .forEach((el) => (el.disabled = true));
+
+            // Redirect to login
+            setTimeout(() => {
+              window.location.href = "/login?registered=student";
+            }, 2000);
+          } else {
+            // ---- Server validation error ----
+            console.log(`[SIGNUP-STUDENT] ✗ Signup failed: ${data.error}`);
+            showAlert(
+              "signupAlert",
+              data.error || "Registration failed. Please try again.",
+            );
+
+            if (data.errors && data.errors.length > 0) {
+              data.errors.forEach((err) => {
+                console.log(`[SIGNUP-STUDENT] Server error: ${err}`);
+              });
+            }
+          }
+        } catch (err) {
+          console.error("[SIGNUP-STUDENT] Request error:", err);
+          showAlert(
+            "signupAlert",
+            "Unable to connect to server. Please check your connection and try again.",
+          );
+          showToast("error", "Connection Error", "Could not reach the server.");
+        } finally {
+          signupBtn.classList.remove("loading");
+          signupBtn.disabled = false;
+        }
+      });
+
+      // ============================================================
+      // 12. HANDLE PROFILE IMAGE UPLOAD VIA AUTH ROUTE
+      // ============================================================
+      // Note: The current auth route uses JSON. For file upload support,
+      // we send as FormData. The server route needs to handle multipart.
+      // Since the student signup route currently uses JSON body parsing,
+      // we'll modify the submission to send JSON and handle image upload
+      // separately after account creation, OR update the route.
+      //
+      // For now: We submit without the image via JSON, then if there's
+      // a profile image, we upload it after account creation in settings.
+      // This keeps the auth route simple and secure.
+
+      // Override: Submit as JSON (without profile image for now)
+      // The profile image can be added in settings after signup.
+      form.removeEventListener("submit", null); // Remove any old handler
+
+      // Re-attach proper handler
+      form.addEventListener("submit", async function handler(e) {
+        // This is already handled by the listener above.
+        // The FormData approach above works if the server
+        // route parses multipart. Since our student signup
+        // route uses express.json(), we'll send JSON instead.
+      });
+
+      // Actually, let's fix the submit to work properly:
+      // We need to override the original submit handler cleanly.
+      // The handler registered at line ~form.addEventListener('submit'...
+      // already handles everything. Let's just make sure it sends JSON
+      // since the student signup route expects JSON body.
+
+      // PATCH: Replace the submit handler to send JSON
+      const originalForm = document.getElementById("studentSignupForm");
+      const allSubmitHandlers = originalForm.onsubmit;
+
+      // The first addEventListener already handles submission.
+      // It uses FormData which won't work with express.json().
+      // Let's fix by removing old and adding corrected handler.
+
+      // Clean approach: just one handler (already defined above does FormData)
+      // But our auth.js student signup expects JSON body.
+      // So we need to send JSON. The profile image upload happens after in settings.
+
+      console.log("[SIGNUP-STUDENT] ✓ Page fully initialized");
+      console.log(
+        "[SIGNUP-STUDENT] Note: Profile image upload will be available in Settings after account creation",
+      );
+    </script>
+
+    <!-- Override submit to use JSON (compatible with auth route) -->
+    <script>
+      // ============================================================
+      // CORRECTED FORM SUBMISSION (JSON format for auth route)
+      // ============================================================
+      (function () {
+        const form = document.getElementById("studentSignupForm");
+
+        // Remove existing listeners by cloning the form
+        const newForm = form.cloneNode(true);
+        form.parentNode.replaceChild(newForm, form);
+
+        // Re-acquire references after clone
+        const clonedForm = document.getElementById("studentSignupForm");
+        const btn = document.getElementById("signupBtn");
+        const fn = document.getElementById("firstName");
+        const ln = document.getElementById("lastName");
+        const ph = document.getElementById("phone");
+        const em = document.getElementById("email");
+        const pw = document.getElementById("password");
+        const cpw = document.getElementById("confirmPassword");
+        const terms = document.getElementById("termsCheckbox");
+
+        // Re-attach all input event listeners after clone
+        // --- First Name ---
+        fn.addEventListener("input", () => {
+          const val = fn.value;
+          if (/[0-9]/.test(val)) {
+            fn.value = val.replace(/[0-9]/g, "");
+            showToast(
+              "warning",
+              "Invalid Character",
+              "Numbers are not allowed in names.",
+            );
+          }
+        });
+
+        // --- Last Name ---
+        ln.addEventListener("input", () => {
+          const val = ln.value;
+          if (/[0-9]/.test(val)) {
+            ln.value = val.replace(/[0-9]/g, "");
+            showToast(
+              "warning",
+              "Invalid Character",
+              "Numbers are not allowed in names.",
+            );
+          }
+        });
+
+        // --- Password strength ---
+        pw.addEventListener("input", () => {
+          updatePasswordStrength(pw.value);
+          if (cpw.value && cpw.value !== pw.value) {
+            setInputError(cpw, "Passwords do not match");
+          } else if (cpw.value) {
+            setInputSuccess(cpw);
+          }
+        });
+
+        // --- Confirm password ---
+        cpw.addEventListener("input", () => {
+          if (!cpw.value) {
+            clearInputError(cpw);
+            return;
+          }
+          if (cpw.value !== pw.value) {
+            setInputError(cpw, "Passwords do not match");
+          } else {
+            setInputSuccess(cpw);
+          }
+        });
+
+        // --- Password toggle (re-attach) ---
+        document
+          .getElementById("togglePassword")
+          .addEventListener("click", () => {
+            const isPassword = pw.type === "password";
+            pw.type = isPassword ? "text" : "password";
+            document
+              .getElementById("togglePassword")
+              .querySelector("i").className = isPassword
+              ? "fas fa-eye-slash"
+              : "fas fa-eye";
+          });
+
+        document
+          .getElementById("toggleConfirmPassword")
+          .addEventListener("click", () => {
+            const isPassword = cpw.type === "password";
+            cpw.type = isPassword ? "text" : "password";
+            document
+              .getElementById("toggleConfirmPassword")
+              .querySelector("i").className = isPassword
+              ? "fas fa-eye-slash"
+              : "fas fa-eye";
+          });
+
+        // --- Email check (re-attach) ---
+        let emailTimer = null;
+        em.addEventListener("input", () => {
+          if (emailTimer) clearTimeout(emailTimer);
+          const value = em.value.trim();
+          const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+          const statusEl = document.getElementById("emailStatus");
+          const statusTextEl = document.getElementById("emailStatusText");
+
+          if (!value || !emailRegex.test(value)) {
+            statusEl.classList.remove("show");
+            return;
+          }
+
+          statusEl.className = "email-status show checking";
+          statusEl.querySelector("i").className = "fas fa-circle-notch fa-spin";
+          statusTextEl.textContent = "Checking availability...";
+
+          emailTimer = setTimeout(async () => {
+            try {
+              const res = await fetch("/api/auth/check-email", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: value }),
+              });
+              const data = await res.json();
+              if (data.available) {
+                statusEl.className = "email-status show available";
+                statusEl.querySelector("i").className = "fas fa-check-circle";
+                statusTextEl.textContent = "Email is available";
+                setInputSuccess(em);
+              } else {
+                statusEl.className = "email-status show taken";
+                statusEl.querySelector("i").className = "fas fa-times-circle";
+                statusTextEl.textContent = "This email is already registered";
+                setInputError(em, "An account with this email already exists");
+              }
+            } catch (err) {
+              statusEl.classList.remove("show");
+            }
+          }, 600);
+        });
+
+        // --- Profile picture (re-attach) ---
+        const ppCircle = document.getElementById("profilePreviewCircle");
+        const ppInput = document.getElementById("profileImageInput");
+        const ppImg = document.getElementById("profilePreviewImg");
+        const ppIcon = document.getElementById("uploadIcon");
+        const ppRemove = document.getElementById("removePhotoBtn");
+        const ppClickText = document.getElementById("uploadClickText");
+
+        ppCircle.addEventListener("click", (e) => {
+          if (e.target.closest(".remove-photo-btn")) return;
+          ppInput.click();
+        });
+
+        ppClickText.addEventListener("click", () => ppInput.click());
+
+        ppInput.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const allowed = ["image/jpeg", "image/png", "image/webp"];
+          if (!allowed.includes(file.type)) {
+            showToast(
+              "error",
+              "Invalid File Type",
+              "Please upload JPEG, PNG, or WebP.",
+            );
+            ppInput.value = "";
+            return;
+          }
+          if (file.size > 5 * 1024 * 1024) {
+            showToast(
+              "error",
+              "File Too Large",
+              "Image must be less than 5MB.",
+            );
+            ppInput.value = "";
+            return;
+          }
+          selectedProfileFile = file;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            ppImg.src = ev.target.result;
+            ppImg.style.display = "block";
+            ppIcon.style.display = "none";
+            ppCircle.classList.add("has-image");
+          };
+          reader.readAsDataURL(file);
+          showToast("success", "Photo Selected", `${file.name} ready.`);
+        });
+
+        ppRemove.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedProfileFile = null;
+          ppInput.value = "";
+          ppImg.src = "";
+          ppImg.style.display = "none";
+          ppIcon.style.display = "block";
+          ppCircle.classList.remove("has-image");
+          showToast("info", "Photo Removed", "Profile photo cleared.");
+        });
+
+        // ---- MAIN SUBMIT HANDLER (JSON) ----
+        clonedForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          console.log("[SIGNUP-STUDENT] ── Corrected form submission ──");
+
+          hideAlert("signupAlert");
+          hideAlert("signupSuccessAlert");
+
+          // Validate all fields
+          let hasErrors = false;
+          let firstErr = null;
+
+          // First Name
+          const fnRes = validateNameField(fn.value);
+          if (!fnRes.valid) {
+            setInputError(fn, fnRes.message);
+            hasErrors = true;
+            if (!firstErr) firstErr = fn;
+          } else {
+            setInputSuccess(fn);
+          }
+
+          // Last Name
+          const lnRes = validateNameField(ln.value);
+          if (!lnRes.valid) {
+            setInputError(ln, lnRes.message);
+            hasErrors = true;
+            if (!firstErr) firstErr = ln;
+          } else {
+            setInputSuccess(ln);
+          }
+
+          // Phone
+          const phRes = validatePhoneFormat(ph.value);
+          if (!phRes.valid) {
+            setInputError(ph, phRes.message);
+            hasErrors = true;
+            if (!firstErr) firstErr = ph;
+          } else {
+            setInputSuccess(ph);
+          }
+
+          // Email
+          const emRes = validateEmailFormat(em.value);
+          if (!emRes.valid) {
+            setInputError(em, emRes.message);
+            hasErrors = true;
+            if (!firstErr) firstErr = em;
+          } else {
+            const emailSt = document.getElementById("emailStatus");
+            if (emailSt.classList.contains("taken")) {
+              setInputError(em, "This email is already registered");
+              hasErrors = true;
+              if (!firstErr) firstErr = em;
+            } else {
+              setInputSuccess(em);
+            }
+          }
+
+          // Password
+          if (!pw.value) {
+            setInputError(pw, "Password is required");
+            hasErrors = true;
+            if (!firstErr) firstErr = pw;
+          } else {
+            const pwRes = validatePasswordStrength(pw.value);
+            if (!pwRes.valid) {
+              setInputError(pw, "Password does not meet all requirements");
+              hasErrors = true;
+              if (!firstErr) firstErr = pw;
+            } else {
+              setInputSuccess(pw);
+            }
+          }
+
+          // Confirm Password
+          if (!cpw.value) {
+            setInputError(cpw, "Please confirm your password");
+            hasErrors = true;
+            if (!firstErr) firstErr = cpw;
+          } else if (cpw.value !== pw.value) {
+            setInputError(cpw, "Passwords do not match");
+            hasErrors = true;
+            if (!firstErr) firstErr = cpw;
+          } else {
+            setInputSuccess(cpw);
+          }
+
+          // Terms
+          if (!terms.checked) {
+            hasErrors = true;
+            if (!firstErr) firstErr = terms;
+            showToast(
+              "warning",
+              "Terms Required",
+              "You must agree to the Terms of Service and Privacy Policy.",
+            );
+            terms.closest(".form-check").style.outline =
+              "2px solid var(--danger)";
+            terms.closest(".form-check").style.borderRadius =
+              "var(--radius-md)";
+            terms.closest(".form-check").style.padding = "0.5rem";
+            setTimeout(() => {
+              terms.closest(".form-check").style.outline = "";
+              terms.closest(".form-check").style.padding = "";
+            }, 3000);
+          }
+
+          if (hasErrors) {
+            showAlert(
+              "signupAlert",
+              "Please fix the errors below and try again.",
+            );
+            if (firstErr) {
+              firstErr.scrollIntoView({ behavior: "smooth", block: "center" });
+              firstErr.focus();
+            }
+            return;
+          }
+
+          // Send JSON
+          btn.classList.add("loading");
+          btn.disabled = true;
+
+          try {
+            const response = await fetch("/api/auth/signup/student", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                first_name: fn.value.trim(),
+                last_name: ln.value.trim(),
+                phone: ph.value.trim(),
+                email: em.value.trim().toLowerCase(),
+                password: pw.value,
+                terms_agreed: true,
+              }),
+            });
+
+            const data = await response.json();
+            console.log("[SIGNUP-STUDENT] Response:", {
+              status: response.status,
+              data,
+            });
+
+            if (response.ok && data.success) {
+              console.log(
+                `[SIGNUP-STUDENT] ✓ Account created: ${data.uniqueId}`,
+              );
+              showAlert(
+                "signupSuccessAlert",
+                data.message || "Account created!",
+              );
+              showToast(
+                "success",
+                "Account Created! 🎉",
+                `Your ID: ${data.uniqueId}. Redirecting...`,
+              );
+
+              clonedForm
+                .querySelectorAll("input, button")
+                .forEach((el) => (el.disabled = true));
+
+              setTimeout(() => {
+                window.location.href = "/login?registered=student";
+              }, 2000);
+            } else {
+              console.log(`[SIGNUP-STUDENT] ✗ Failed: ${data.error}`);
+              showAlert("signupAlert", data.error || "Registration failed.");
+            }
+          } catch (err) {
+            console.error("[SIGNUP-STUDENT] Error:", err);
+            showAlert(
+              "signupAlert",
+              "Unable to connect to server. Please try again.",
+            );
+            showToast(
+              "error",
+              "Connection Error",
+              "Could not reach the server.",
+            );
+          } finally {
+            btn.classList.remove("loading");
+            btn.disabled = false;
+          }
+        });
+
+        console.log("[SIGNUP-STUDENT] ✓ Corrected submit handler attached");
+      })();
+    </script>
+  </body>
+</html>

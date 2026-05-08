@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniFood — Log In</title>
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/css/main.css" />
+
+    <style>
+      body {
+        font-family: "Inter", var(--font-family);
+      }
+
+      /* Login / Signup choice tabs */
+      .auth-tabs {
+        display: flex;
+        border-bottom: 2px solid var(--border-light);
+        margin-bottom: 1.5rem;
+      }
+
+      .auth-tab {
+        flex: 1;
+        padding: 0.75rem;
+        text-align: center;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        transition: all var(--transition-fast);
+        background: none;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+      }
+
+      .auth-tab:hover {
+        color: var(--primary);
+      }
+
+      .auth-tab.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+      }
+
+      /* Tab content areas */
+      .auth-tab-content {
+        display: none;
+      }
+
+      .auth-tab-content.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+      }
+
+      /* Remember me row */
+      .remember-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .forgot-link {
+        font-size: 0.85rem;
+        color: var(--primary);
+        font-weight: 500;
+      }
+
+      .forgot-link:hover {
+        text-decoration: underline;
+      }
+
+      /* Alert Messages */
+      .alert {
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md);
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+        display: none;
+        align-items: flex-start;
+        gap: 0.5rem;
+        line-height: 1.4;
+      }
+
+      .alert.show {
+        display: flex;
+        animation: fadeInDown 0.3s ease;
+      }
+
+      .alert-error {
+        background: var(--danger-light);
+        color: var(--danger);
+        border: 1px solid rgba(231, 76, 60, 0.2);
+      }
+
+      .alert-success {
+        background: var(--success-light);
+        color: var(--success);
+        border: 1px solid rgba(39, 174, 96, 0.2);
+      }
+
+      .alert-warning {
+        background: var(--warning-light);
+        color: var(--warning);
+        border: 1px solid rgba(243, 156, 18, 0.2);
+      }
+
+      .alert-info {
+        background: var(--info-light);
+        color: var(--info);
+        border: 1px solid rgba(52, 152, 219, 0.2);
+      }
+
+      .alert i {
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+
+      /* Loading state for buttons */
+      .btn.loading {
+        pointer-events: none;
+        opacity: 0.8;
+      }
+
+      .btn.loading .btn-text {
+        visibility: hidden;
+      }
+
+      .btn.loading::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+      }
+
+      .btn {
+        position: relative;
+      }
+
+      /* Signup choice description */
+      .signup-description {
+        text-align: center;
+        margin-bottom: 1rem;
+      }
+
+      .signup-description p {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+      }
+
+      /* Pending vendor info box */
+      .info-box {
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        background: var(--info-light);
+        border: 1px solid rgba(52, 152, 219, 0.2);
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+        color: var(--info);
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .info-box i {
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-page">
+      <!-- Back to Home -->
+      <a href="/" class="auth-back">
+        <i class="fas fa-arrow-left"></i>
+        <span>Home</span>
+      </a>
+
+      <!-- Theme Toggle -->
+      <button
+        class="auth-theme-toggle"
+        id="themeToggle"
+        title="Toggle dark/light mode"
+        aria-label="Toggle theme"
+      >
+        <i class="fas fa-moon"></i>
+      </button>
+
+      <div class="auth-container">
+        <div class="auth-card">
+          <!-- Header -->
+          <div class="auth-header">
+            <a href="/" class="auth-logo">
+              <i class="fas fa-utensils"></i>
+              UniFood
+            </a>
+            <p>Welcome back! Access your account below.</p>
+          </div>
+
+          <!-- Auth Tabs -->
+          <div class="auth-body">
+            <div class="auth-tabs">
+              <button class="auth-tab active" data-tab="login" id="loginTabBtn">
+                <i class="fas fa-sign-in-alt"></i> Log In
+              </button>
+              <button class="auth-tab" data-tab="signup" id="signupTabBtn">
+                <i class="fas fa-user-plus"></i> Sign Up
+              </button>
+            </div>
+
+            <!-- ======================================
+                         LOGIN TAB
+                         ====================================== -->
+            <div class="auth-tab-content active" id="loginTab">
+              <!-- Alert Area -->
+              <div class="alert alert-error" id="loginAlert">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="loginAlertText">Error message here</span>
+              </div>
+
+              <div class="alert alert-success" id="loginSuccessAlert">
+                <i class="fas fa-check-circle"></i>
+                <span id="loginSuccessText">Success message here</span>
+              </div>
+
+              <form id="loginForm" novalidate>
+                <!-- Email -->
+                <div class="form-group">
+                  <label class="form-label" for="loginEmail">
+                    Email Address <span class="required">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input
+                      type="email"
+                      class="form-input"
+                      id="loginEmail"
+                      name="email"
+                      placeholder="you@university.edu"
+                      autocomplete="email"
+                      required
+                    />
+                    <i class="fas fa-envelope input-icon"></i>
+                  </div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                  <label class="form-label" for="loginPassword">
+                    Password <span class="required">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input
+                      type="password"
+                      class="form-input"
+                      id="loginPassword"
+                      name="password"
+                      placeholder="Enter your password"
+                      autocomplete="current-password"
+                      required
+                    />
+                    <i class="fas fa-lock input-icon"></i>
+                    <span
+                      class="input-icon-right"
+                      id="toggleLoginPassword"
+                      title="Show password"
+                    >
+                      <i class="fas fa-eye"></i>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Remember Me -->
+                <div class="remember-row">
+                  <label class="form-check">
+                    <input type="checkbox" id="rememberMe" name="rememberMe" />
+                    <span class="form-check-label">Remember my email</span>
+                  </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button
+                  type="submit"
+                  class="btn btn-primary btn-block btn-lg"
+                  id="loginBtn"
+                >
+                  <span class="btn-text">
+                    <i class="fas fa-sign-in-alt"></i> Log In
+                  </span>
+                </button>
+              </form>
+            </div>
+
+            <!-- ======================================
+                         SIGN UP TAB (Role Selection)
+                         ====================================== -->
+            <div class="auth-tab-content" id="signupTab">
+              <div class="signup-description">
+                <p>Choose how you'd like to use UniFood:</p>
+              </div>
+
+              <!-- Role Selection Cards -->
+              <div class="role-selector">
+                <a
+                  href="/signup/student"
+                  class="role-card"
+                  id="studentRoleCard"
+                >
+                  <i class="fas fa-user-graduate"></i>
+                  <h3>Student</h3>
+                  <p>Order food from campus vendors</p>
+                </a>
+
+                <a href="/signup/vendor" class="role-card" id="vendorRoleCard">
+                  <i class="fas fa-store"></i>
+                  <h3>Vendor</h3>
+                  <p>Sell food to students on campus</p>
+                </a>
+              </div>
+
+              <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <span>
+                  <strong>Students</strong> can browse menus and place orders
+                  instantly. <strong>Vendors</strong> need admin approval before
+                  they can start selling.
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- end .auth-body -->
+
+          <!-- Footer -->
+          <div class="auth-footer">
+            <span id="authFooterText">
+              Don't have an account?
+              <a href="#" id="switchToSignup">Sign Up</a>
+            </span>
+          </div>
+        </div>
+        <!-- end .auth-card -->
+      </div>
+      <!-- end .auth-container -->
+    </div>
+    <!-- end .auth-page -->
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================
+         JAVASCRIPT
+         ============================================ -->
+    <script>
+      console.log("[LOGIN] Login page script initializing...");
+
+      // ============================================================
+      // 1. THEME TOGGLE
+      // ============================================================
+      const themeToggle = document.getElementById("themeToggle");
+      const html = document.documentElement;
+
+      function loadTheme() {
+        const saved = localStorage.getItem("unifood-theme") || "light";
+        html.setAttribute("data-theme", saved);
+        updateThemeIcon(saved);
+        console.log(`[THEME] Loaded theme: ${saved}`);
+      }
+
+      function updateThemeIcon(theme) {
+        const icon = themeToggle.querySelector("i");
+        icon.className = theme === "dark" ? "fas fa-sun" : "fas fa-moon";
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const current = html.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        localStorage.setItem("unifood-theme", next);
+        updateThemeIcon(next);
+        console.log(`[THEME] Switched to: ${next}`);
+      });
+
+      loadTheme();
+
+      // ============================================================
+      // 2. TAB SWITCHING
+      // ============================================================
+      const tabs = document.querySelectorAll(".auth-tab");
+      const tabContents = {
+        login: document.getElementById("loginTab"),
+        signup: document.getElementById("signupTab"),
+      };
+      const authFooterText = document.getElementById("authFooterText");
+
+      function switchTab(tabName) {
+        console.log(`[LOGIN] Switching to tab: ${tabName}`);
+
+        // Update tab buttons
+        tabs.forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.tab === tabName);
+        });
+
+        // Update content
+        Object.keys(tabContents).forEach((key) => {
+          tabContents[key].classList.toggle("active", key === tabName);
+        });
+
+        // Update footer text
+        if (tabName === "login") {
+          authFooterText.innerHTML = `
+                    Don't have an account?
+                    <a href="#" id="switchToSignup">Sign Up</a>
+                `;
+          // Re-attach listener
+          document
+            .getElementById("switchToSignup")
+            .addEventListener("click", (e) => {
+              e.preventDefault();
+              switchTab("signup");
+            });
+        } else {
+          authFooterText.innerHTML = `
+                    Already have an account?
+                    <a href="#" id="switchToLogin">Log In</a>
+                `;
+          document
+            .getElementById("switchToLogin")
+            .addEventListener("click", (e) => {
+              e.preventDefault();
+              switchTab("login");
+            });
+        }
+
+        // Clear alerts
+        hideAlert("loginAlert");
+        hideAlert("loginSuccessAlert");
+      }
+
+      // Tab button click handlers
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+      });
+
+      // Footer link handlers (initial)
+      document
+        .getElementById("switchToSignup")
+        .addEventListener("click", (e) => {
+          e.preventDefault();
+          switchTab("signup");
+        });
+
+      // ============================================================
+      // 3. REMEMBER ME FEATURE
+      // ============================================================
+      const loginEmail = document.getElementById("loginEmail");
+      const rememberMe = document.getElementById("rememberMe");
+
+      // Load remembered email on page load
+      function loadRememberedEmail() {
+        const rememberedEmail = localStorage.getItem("unifood-remember-email");
+        const wasRemembered = localStorage.getItem("unifood-remember-checked");
+
+        if (rememberedEmail && wasRemembered === "true") {
+          loginEmail.value = rememberedEmail;
+          rememberMe.checked = true;
+          console.log(`[LOGIN] Remembered email loaded: ${rememberedEmail}`);
+        } else {
+          console.log("[LOGIN] No remembered email");
+        }
+      }
+
+      // Save or clear remembered email
+      function handleRememberMe(email) {
+        if (rememberMe.checked && email) {
+          localStorage.setItem("unifood-remember-email", email);
+          localStorage.setItem("unifood-remember-checked", "true");
+          console.log(`[LOGIN] Email saved to Remember Me: ${email}`);
+        } else {
+          localStorage.removeItem("unifood-remember-email");
+          localStorage.setItem("unifood-remember-checked", "false");
+          console.log("[LOGIN] Remember Me cleared");
+        }
+      }
+
+      loadRememberedEmail();
+
+      // ============================================================
+      // 4. PASSWORD VISIBILITY TOGGLE
+      // ============================================================
+      const toggleLoginPassword = document.getElementById(
+        "toggleLoginPassword",
+      );
+      const loginPassword = document.getElementById("loginPassword");
+
+      toggleLoginPassword.addEventListener("click", () => {
+        const isPassword = loginPassword.type === "password";
+        loginPassword.type = isPassword ? "text" : "password";
+        toggleLoginPassword.querySelector("i").className = isPassword
+          ? "fas fa-eye-slash"
+          : "fas fa-eye";
+        toggleLoginPassword.title = isPassword
+          ? "Hide password"
+          : "Show password";
+        console.log(
+          `[LOGIN] Password visibility: ${isPassword ? "shown" : "hidden"}`,
+        );
+      });
+
+      // ============================================================
+      // 5. ALERT HELPERS
+      // ============================================================
+      function showAlert(alertId, message) {
+        const alert = document.getElementById(alertId);
+        const textEl = alert.querySelector("span");
+        if (textEl) textEl.textContent = message;
+        alert.classList.add("show");
+        console.log(`[LOGIN] Alert shown (${alertId}): ${message}`);
+      }
+
+      function hideAlert(alertId) {
+        const alert = document.getElementById(alertId);
+        if (alert) alert.classList.remove("show");
+      }
+
+      // ============================================================
+      // 6. TOAST NOTIFICATION HELPER
+      // ============================================================
+      function showToast(type, title, message, duration = 4000) {
+        const container = document.getElementById("toastContainer");
+
+        const icons = {
+          success: "fas fa-check-circle",
+          error: "fas fa-exclamation-circle",
+          warning: "fas fa-exclamation-triangle",
+          info: "fas fa-info-circle",
+        };
+
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+                <i class="${icons[type] || icons.info} toast-icon"></i>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" aria-label="Close notification">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="toast-progress"></div>
+            `;
+
+        container.appendChild(toast);
+        console.log(`[TOAST] ${type}: ${title} — ${message}`);
+
+        // Close button
+        toast.querySelector(".toast-close").addEventListener("click", () => {
+          toast.style.animation = "fadeIn 0.3s ease reverse";
+          setTimeout(() => toast.remove(), 300);
+        });
+
+        // Auto-remove
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.style.animation = "fadeIn 0.3s ease reverse";
+            setTimeout(() => toast.remove(), 300);
+          }
+        }, duration);
+      }
+
+      // ============================================================
+      // 7. INPUT VALIDATION HELPERS
+      // ============================================================
+      function validateEmailFormat(email) {
+        const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        return regex.test(email);
+      }
+
+      function setInputError(input, message) {
+        input.classList.add("error");
+        input.classList.remove("success");
+
+        // Remove existing error message
+        const existingError = input
+          .closest(".form-group")
+          .querySelector(".form-error");
+        if (existingError) existingError.remove();
+
+        // Add error message
+        if (message) {
+          const errorEl = document.createElement("span");
+          errorEl.className = "form-error";
+          errorEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+          input.closest(".input-group").after(errorEl);
+        }
+      }
+
+      function clearInputError(input) {
+        input.classList.remove("error");
+        const existingError = input
+          .closest(".form-group")
+          .querySelector(".form-error");
+        if (existingError) existingError.remove();
+      }
+
+      function setInputSuccess(input) {
+        input.classList.remove("error");
+        input.classList.add("success");
+        const existingError = input
+          .closest(".form-group")
+          .querySelector(".form-error");
+        if (existingError) existingError.remove();
+      }
+
+      // Real-time email validation
+      loginEmail.addEventListener("blur", () => {
+        const value = loginEmail.value.trim();
+        if (value && !validateEmailFormat(value)) {
+          setInputError(loginEmail, "Please enter a valid email address");
+        } else if (value) {
+          setInputSuccess(loginEmail);
+        } else {
+          clearInputError(loginEmail);
+        }
+      });
+
+      loginEmail.addEventListener("input", () => {
+        if (loginEmail.classList.contains("error")) {
+          const value = loginEmail.value.trim();
+          if (validateEmailFormat(value)) {
+            setInputSuccess(loginEmail);
+          }
+        }
+      });
+
+      // ============================================================
+      // 8. LOGIN FORM SUBMISSION
+      // ============================================================
+      const loginForm = document.getElementById("loginForm");
+      const loginBtn = document.getElementById("loginBtn");
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        console.log("[LOGIN] ── Form submitted ──");
+
+        // Hide previous alerts
+        hideAlert("loginAlert");
+        hideAlert("loginSuccessAlert");
+
+        // Get values
+        const email = loginEmail.value.trim();
+        const password = loginPassword.value;
+
+        // ---- Client-side validation ----
+        let hasErrors = false;
+
+        if (!email) {
+          setInputError(loginEmail, "Email is required");
+          hasErrors = true;
+        } else if (!validateEmailFormat(email)) {
+          setInputError(loginEmail, "Please enter a valid email address");
+          hasErrors = true;
+        } else {
+          clearInputError(loginEmail);
+        }
+
+        if (!password) {
+          setInputError(loginPassword, "Password is required");
+          hasErrors = true;
+        } else {
+          clearInputError(loginPassword);
+        }
+
+        if (hasErrors) {
+          console.log("[LOGIN] Client-side validation failed");
+          return;
+        }
+
+        // ---- Submit to server ----
+        loginBtn.classList.add("loading");
+        loginBtn.disabled = true;
+        console.log("[LOGIN] Sending login request...");
+
+        try {
+          const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+
+          const data = await response.json();
+          console.log("[LOGIN] Server response:", {
+            status: response.status,
+            data,
+          });
+
+          if (response.ok && data.success) {
+            // ---- Login successful ----
+            console.log(
+              `[LOGIN] ✓ Login successful: ${data.user.email} (${data.user.role})`,
+            );
+
+            // Handle Remember Me
+            handleRememberMe(email);
+
+            // Show success
+            showAlert(
+              "loginSuccessAlert",
+              `Welcome back, ${data.user.firstName || data.user.email}!`,
+            );
+            showToast(
+              "success",
+              "Login Successful",
+              `Welcome back, ${data.user.firstName || "User"}!`,
+            );
+
+            // Store user data for immediate use
+            sessionStorage.setItem("unifood-user", JSON.stringify(data.user));
+            if (data.vendor) {
+              sessionStorage.setItem(
+                "unifood-vendor",
+                JSON.stringify(data.vendor),
+              );
+            }
+
+            // Redirect based on role after short delay
+            setTimeout(() => {
+              const redirectUrl = `/dashboard/${data.user.role}`;
+              console.log(`[LOGIN] Redirecting to: ${redirectUrl}`);
+              window.location.href = redirectUrl;
+            }, 800);
+          } else {
+            // ---- Login failed ----
+            console.log(`[LOGIN] ✗ Login failed: ${data.error}`);
+            showAlert(
+              "loginAlert",
+              data.error || "Login failed. Please try again.",
+            );
+
+            // Handle specific cases
+            if (data.status === "rejected") {
+              const reason = data.reason ? ` Reason: ${data.reason}` : "";
+              showAlert(
+                "loginAlert",
+                `Your vendor application was rejected.${reason}`,
+              );
+            }
+
+            // Shake animation on error
+            loginBtn.style.animation = "none";
+            loginBtn.offsetHeight; // Trigger reflow
+            loginBtn.style.animation = null;
+          }
+        } catch (err) {
+          console.error("[LOGIN] Request error:", err);
+          showAlert(
+            "loginAlert",
+            "Unable to connect to server. Please check your connection and try again.",
+          );
+          showToast("error", "Connection Error", "Unable to reach the server.");
+        } finally {
+          loginBtn.classList.remove("loading");
+          loginBtn.disabled = false;
+        }
+      });
+
+      // ============================================================
+      // 9. ENTER KEY SUPPORT
+      // ============================================================
+      loginPassword.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          loginForm.dispatchEvent(new Event("submit"));
+        }
+      });
+
+      // ============================================================
+      // 10. CHECK FOR URL PARAMETERS (e.g., after signup)
+      // ============================================================
+      function checkUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.get("registered") === "student") {
+          showAlert(
+            "loginSuccessAlert",
+            "Account created successfully! Please log in with your credentials.",
+          );
+          showToast(
+            "success",
+            "Registration Complete",
+            "Your student account is ready. Please log in.",
+          );
+          console.log("[LOGIN] Student registration success param detected");
+        }
+
+        if (params.get("registered") === "vendor") {
+          showAlert(
+            "loginSuccessAlert",
+            "Vendor application submitted! You will be notified once approved. You can log in to check your status.",
+          );
+          showToast(
+            "info",
+            "Application Submitted",
+            "Your vendor application is under review.",
+          );
+          console.log("[LOGIN] Vendor registration success param detected");
+        }
+
+        if (params.get("session") === "expired") {
+          showAlert(
+            "loginAlert",
+            "Your session has expired. Please log in again.",
+          );
+          console.log("[LOGIN] Session expired param detected");
+        }
+
+        if (params.get("logout") === "success") {
+          showToast(
+            "info",
+            "Logged Out",
+            "You have been successfully logged out.",
+          );
+          console.log("[LOGIN] Logout success param detected");
+        }
+
+        // Clean URL without reloading
+        if (params.toString()) {
+          window.history.replaceState({}, "", "/login");
+        }
+      }
+
+      checkUrlParams();
+
+      // ============================================================
+      // 11. CHECK IF ALREADY LOGGED IN
+      // ============================================================
+      async function checkAuth() {
+        try {
+          const response = await fetch("/api/auth/check");
+          const data = await response.json();
+
+          if (data.authenticated) {
+            console.log(`[LOGIN] Already authenticated as: ${data.user.role}`);
+            showToast(
+              "info",
+              "Already Logged In",
+              `Redirecting to your dashboard...`,
+            );
+            setTimeout(() => {
+              window.location.href = `/dashboard/${data.user.role}`;
+            }, 1000);
+          } else {
+            console.log("[LOGIN] Not authenticated — showing login form");
+          }
+        } catch (err) {
+          console.log("[LOGIN] Auth check failed:", err.message);
+        }
+      }
+
+      checkAuth();
+
+      // ============================================================
+      // 12. FOCUS FIRST INPUT ON LOAD
+      // ============================================================
+      setTimeout(() => {
+        if (!loginEmail.value) {
+          loginEmail.focus();
+          console.log("[LOGIN] Focused email input");
+        } else {
+          loginPassword.focus();
+          console.log("[LOGIN] Focused password input (email pre-filled)");
+        }
+      }, 300);
+
+      // ============================================================
+      // CONSOLE
+      // ============================================================
+      console.log("[LOGIN] ✓ Login page fully initialized");
+    </script>
+  </body>
+</html>

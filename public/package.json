@@ -1,0 +1,32 @@
+{
+  "name": "unifood",
+  "version": "1.0.0",
+  "description": "University Multi-Vendor Food Ordering Platform with Financial Analytics",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "better-sqlite3": "^11.7.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.33.2",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  },
+  "keywords": [
+    "food-ordering",
+    "university",
+    "multi-vendor"
+  ],
+  "author": "Klenam and Selwyn",
+  "license": "ISC"
+}

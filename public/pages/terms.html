@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniFood — Terms of Service</title>
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/css/main.css" />
+
+    <style>
+      body {
+        font-family: "Inter", var(--font-family);
+      }
+
+      /* Legal page layout */
+      .legal-page {
+        min-height: 100vh;
+        background: var(--bg-primary);
+      }
+
+      /* Fixed header */
+      .legal-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-light);
+        padding: 0.75rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .legal-header .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--primary);
+        text-decoration: none;
+      }
+
+      .legal-header .logo:hover {
+        text-decoration: none;
+      }
+
+      .legal-header .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      /* Content area */
+      .legal-content {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 2.5rem 2rem 4rem;
+      }
+
+      /* Title area */
+      .legal-title-section {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        padding-bottom: 2rem;
+        border-bottom: 2px solid var(--border-light);
+      }
+
+      .legal-title-section h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+      }
+
+      .legal-title-section .legal-meta {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+      }
+
+      .legal-title-section .legal-meta strong {
+        color: var(--text-primary);
+      }
+
+      /* Table of contents */
+      .toc {
+        background: var(--bg-card);
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem 2rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .toc h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .toc ol {
+        list-style: decimal;
+        padding-left: 1.5rem;
+      }
+
+      .toc li {
+        margin-bottom: 0.4rem;
+      }
+
+      .toc a {
+        font-size: 0.9rem;
+        color: var(--text-link);
+        text-decoration: none;
+        transition: color var(--transition-fast);
+      }
+
+      .toc a:hover {
+        color: var(--primary);
+        text-decoration: underline;
+      }
+
+      /* Section styling */
+      .legal-section {
+        margin-bottom: 2.5rem;
+      }
+
+      .legal-section h2 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border-light);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .legal-section h2 .section-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: var(--radius-full);
+        background: var(--primary);
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .legal-section h3 {
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin: 1.25rem 0 0.5rem;
+        color: var(--text-primary);
+      }
+
+      .legal-section p {
+        font-size: 0.92rem;
+        line-height: 1.7;
+        color: var(--text-secondary);
+        margin-bottom: 0.75rem;
+      }
+
+      .legal-section ul,
+      .legal-section ol {
+        padding-left: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .legal-section li {
+        font-size: 0.92rem;
+        line-height: 1.7;
+        color: var(--text-secondary);
+        margin-bottom: 0.35rem;
+        list-style: disc;
+      }
+
+      .legal-section ol li {
+        list-style: decimal;
+      }
+
+      /* Highlight box */
+      .legal-highlight {
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius-md);
+        border-left: 4px solid var(--primary);
+        background: var(--primary-lighter);
+        margin: 1rem 0;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        line-height: 1.6;
+      }
+
+      .legal-highlight.info {
+        border-left-color: var(--info);
+        background: var(--info-light);
+      }
+
+      .legal-highlight.warning {
+        border-left-color: var(--warning);
+        background: var(--warning-light);
+      }
+
+      /* Back to top */
+      .back-to-top {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        width: 42px;
+        height: 42px;
+        border-radius: var(--radius-full);
+        background: var(--primary);
+        color: white;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        cursor: pointer;
+        box-shadow: var(--shadow-lg);
+        transition: all var(--transition-fast);
+        border: none;
+        z-index: 50;
+      }
+
+      .back-to-top.show {
+        display: flex;
+      }
+
+      .back-to-top:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-xl);
+      }
+
+      /* Footer */
+      .legal-footer {
+        text-align: center;
+        padding: 2rem;
+        border-top: 1px solid var(--border-light);
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+      }
+
+      .legal-footer a {
+        color: var(--primary);
+        font-weight: 600;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .legal-content {
+          padding: 1.5rem 1rem 3rem;
+        }
+
+        .legal-title-section h1 {
+          font-size: 1.6rem;
+        }
+
+        .legal-header {
+          padding: 0.75rem 1rem;
+        }
+
+        .legal-section h2 {
+          font-size: 1.2rem;
+        }
+
+        .toc {
+          padding: 1rem 1.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="legal-page">
+      <!-- Header -->
+      <header class="legal-header">
+        <a href="/" class="logo">
+          <i class="fas fa-utensils"></i>
+          UniFood
+        </a>
+        <div class="header-actions">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            title="Toggle theme"
+            aria-label="Toggle theme"
+          >
+            <i class="fas fa-moon"></i>
+          </button>
+          <a href="/login" class="btn btn-primary btn-sm">
+            <i class="fas fa-sign-in-alt"></i> Log In
+          </a>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="legal-content">
+        <!-- Title -->
+        <div class="legal-title-section">
+          <h1>Terms of Service</h1>
+          <div class="legal-meta">
+            <strong>Version:</strong> 1.0 &nbsp;|&nbsp;
+            <strong>Effective Date:</strong> March 1, 2026 &nbsp;|&nbsp;
+            <strong>Last Updated:</strong>
+            <span id="lastUpdated">March 1, 2026</span>
+          </div>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="toc">
+          <h3><i class="fas fa-list"></i> Table of Contents</h3>
+          <ol>
+            <li>
+              <a href="#eligibility">Eligibility and Account Registration</a>
+            </li>
+            <li><a href="#relationship">The Contractual Relationship</a></li>
+            <li><a href="#ordering">Ordering and Payment Process</a></li>
+            <li>
+              <a href="#vendor-policies">Vendor Policies and Restrictions</a>
+            </li>
+            <li><a href="#user-conduct">User Conduct and Termination</a></li>
+            <li><a href="#intellectual-property">Intellectual Property</a></li>
+            <li><a href="#liability">Liability and Disclaimers</a></li>
+            <li><a href="#disputes">Dispute Resolution</a></li>
+            <li><a href="#vendor-agreement">Vendor Agreement</a></li>
+            <li><a href="#modifications">Modifications to Terms</a></li>
+            <li><a href="#contact">Contact Information</a></li>
+          </ol>
+        </div>
+
+        <!-- Introduction -->
+        <div class="legal-section">
+          <p>
+            Welcome to UniFood ("Platform", "we", "us", "our"). These Terms of
+            Service ("Terms") govern your access to and use of the UniFood
+            platform, including our website, applications, and all related
+            services. By creating an account or using our Platform, you agree to
+            be bound by these Terms.
+          </p>
+          <div class="legal-highlight">
+            <strong>Please read these Terms carefully.</strong> They contain
+            important information about your legal rights, remedies, and
+            obligations. By using UniFood, you agree to comply with and be bound
+            by these Terms and our <a href="/privacy">Privacy Policy</a>.
+          </div>
+        </div>
+
+        <!-- Section 1: Eligibility -->
+        <div class="legal-section" id="eligibility">
+          <h2>
+            <span class="section-num">1</span> Eligibility and Account
+            Registration
+          </h2>
+
+          <h3>1.1 Age Requirement</h3>
+          <p>
+            You must be at least 18 years of age to create an account and use
+            UniFood. By registering, you represent and warrant that you are at
+            least 18 years old and have the legal capacity to enter into a
+            binding contract.
+          </p>
+
+          <h3>1.2 Account Accuracy</h3>
+          <p>
+            When creating your account, you must provide accurate, current, and
+            complete information. You agree to update your information promptly
+            if it changes. Providing false or misleading information is grounds
+            for immediate account termination.
+          </p>
+
+          <h3>1.3 One Account Policy</h3>
+          <p>
+            Each user is limited to one (1) account. Creating multiple accounts
+            to circumvent restrictions, abuse promotions, or commit fraud is
+            strictly prohibited and will result in the suspension or deletion of
+            all associated accounts.
+          </p>
+
+          <h3>1.4 Account Security</h3>
+          <p>
+            You are responsible for maintaining the confidentiality of your
+            login credentials and for all activities that occur under your
+            account. You must:
+          </p>
+          <ul>
+            <li>
+              Choose a strong, unique password and not share it with anyone
+            </li>
+            <li>
+              Immediately notify us if you suspect unauthorized access to your
+              account
+            </li>
+            <li>Not allow any other person to use your account credentials</li>
+          </ul>
+          <p>
+            We reserve the right to suspend your account if we suspect a
+            security breach or unauthorized use.
+          </p>
+
+          <h3>1.5 Account Types</h3>
+          <p>UniFood offers two primary account types:</p>
+          <ul>
+            <li>
+              <strong>Student/Customer Account:</strong> For individuals who
+              wish to browse menus and place food orders from campus vendors.
+            </li>
+            <li>
+              <strong>Vendor Account:</strong> For businesses operating on
+              campus that wish to receive and fulfill food orders. Vendor
+              accounts require administrative approval before they can begin
+              accepting orders.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Section 2: Contractual Relationship -->
+        <div class="legal-section" id="relationship">
+          <h2>
+            <span class="section-num">2</span> The Contractual Relationship
+          </h2>
+
+          <h3>2.1 Platform as Intermediary</h3>
+          <p>
+            UniFood operates as a technology intermediary that connects
+            customers (students and staff) with independent food vendors
+            operating on campus.
+            <strong
+              >UniFood is not a food vendor, restaurant, or food service
+              provider.</strong
+            >
+            We do not prepare, cook, package, or deliver food.
+          </p>
+
+          <div class="legal-highlight warning">
+            <strong>Important:</strong> The actual contract for the sale of food
+            is between the Customer and the Vendor (restaurant). UniFood
+            facilitates this transaction but is not a party to the sale
+            agreement between you and the vendor.
+          </div>
+
+          <h3>2.2 Vendor Disclaimer</h3>
+          <p>
+            While we take steps to verify vendor information, UniFood does not
+            guarantee:
+          </p>
+          <ul>
+            <li>
+              The quality, taste, safety, or nutritional content of food
+              prepared by vendors
+            </li>
+            <li>
+              The accuracy of menu descriptions, ingredient lists, or allergen
+              information provided by vendors
+            </li>
+            <li>
+              The hygiene standards or food handling practices of individual
+              vendors
+            </li>
+            <li>That food will be free from allergens or contaminants</li>
+          </ul>
+          <p>
+            Vendors are independently responsible for compliance with all
+            applicable health and safety regulations.
+          </p>
+
+          <h3>2.3 Allergen Notice</h3>
+          <p>
+            If you have food allergies or dietary restrictions, you are strongly
+            advised to contact the vendor directly before placing an order.
+            UniFood is not liable for any allergic reactions or adverse health
+            effects resulting from food consumed through orders placed on the
+            Platform.
+          </p>
+        </div>
+
+        <!-- Section 3: Ordering and Payment -->
+        <div class="legal-section" id="ordering">
+          <h2>
+            <span class="section-num">3</span> Ordering and Payment Process
+          </h2>
+
+          <h3>3.1 Offer and Acceptance</h3>
+          <p>
+            Clicking "Place Order" on the Platform constitutes an offer from the
+            customer to purchase the selected items from the vendor. No binding
+            contract for the sale of food exists until the vendor accepts the
+            order. If the vendor rejects the order for any reason, no payment
+            obligation arises.
+          </p>
+
+          <h3>3.2 Order Types</h3>
+          <p>UniFood supports two order types:</p>
+          <ul>
+            <li>
+              <strong>Immediate Orders:</strong> Orders placed for preparation
+              and pickup as soon as possible.
+            </li>
+            <li>
+              <strong>Pre-Orders:</strong> Orders scheduled for a future pickup
+              time (minimum 15 minutes in advance).
+            </li>
+          </ul>
+
+          <h3>3.3 Payment Method</h3>
+          <p>
+            All payments are made at the point of pickup ("Pay at Pickup").
+            Customers are expected to pay the total amount displayed on their
+            order confirmation when collecting their order from the vendor.
+            Payment methods accepted at pickup are at the vendor's discretion.
+          </p>
+
+          <h3>3.4 Pricing</h3>
+          <p>
+            All prices displayed on the Platform are set by the individual
+            vendors. UniFood does not control or determine food pricing. Prices
+            are displayed in Ghanaian Cedis (GH₵) and include the food cost. No
+            additional platform fees are charged to customers.
+          </p>
+
+          <h3>3.5 Order Cancellation</h3>
+          <p>
+            Once a vendor has accepted an order and begun preparation, the
+            customer <strong>cannot cancel the order</strong>. This policy
+            protects vendors from food waste and lost revenue. Customers may
+            cancel orders that are still in "Pending" status (before vendor
+            acceptance).
+          </p>
+
+          <h3>3.6 No-Show Policy</h3>
+          <p>
+            If a customer fails to pick up an accepted order without
+            cancellation, the vendor may report the no-show. Repeated no-shows
+            may result in account restrictions or suspension.
+          </p>
+
+          <h3>3.7 Order Tracking</h3>
+          <p>
+            We provide real-time order status updates including: order placed,
+            order accepted, order being prepared, and order ready for pickup.
+            Estimated preparation times are provided by vendors and are
+            approximations only.
+          </p>
+        </div>
+
+        <!-- Section 4: Vendor Policies -->
+        <div class="legal-section" id="vendor-policies">
+          <h2>
+            <span class="section-num">4</span> Vendor Policies and Restrictions
+          </h2>
+
+          <h3>4.1 Single-Vendor Orders</h3>
+          <p>
+            Each order on UniFood is limited to items from a single vendor. To
+            order from a different vendor, a separate order must be placed. This
+            is because each vendor is an independent entity that prepares and
+            fulfills orders separately.
+          </p>
+
+          <h3>4.2 Item Availability</h3>
+          <p>
+            Menu items are subject to availability. Vendors may mark items as
+            "Sold Out" at any time. If an item becomes unavailable after an
+            order is placed, the vendor will notify the customer and may offer
+            alternatives or a partial cancellation.
+          </p>
+
+          <h3>4.3 Size Options</h3>
+          <p>
+            Items may be offered in multiple sizes (Small, Medium, Large) at
+            different price points, as set by the vendor. Customers must select
+            a size option where applicable before adding an item to their cart.
+          </p>
+
+          <h3>4.4 Special Instructions</h3>
+          <p>
+            Customers may add special instructions to their orders (e.g., "no
+            onions", "extra spicy"). Vendors will make reasonable efforts to
+            accommodate these requests but cannot guarantee fulfillment of every
+            special instruction.
+          </p>
+
+          <h3>4.5 Operating Hours</h3>
+          <p>
+            Orders can only be placed during the Platform's operating hours and
+            within the vendor's individual operating hours. The Platform
+            reserves the right to set platform-wide operating hours that may
+            differ from individual vendor hours.
+          </p>
+        </div>
+
+        <!-- Section 5: User Conduct -->
+        <div class="legal-section" id="user-conduct">
+          <h2>
+            <span class="section-num">5</span> User Conduct and Termination
+          </h2>
+
+          <h3>5.1 Prohibited Activities</h3>
+          <p>You agree not to engage in any of the following:</p>
+          <ul>
+            <li>
+              Fraud, including providing false identity information or payment
+              fraud
+            </li>
+            <li>
+              Abusive, threatening, or harassing behavior towards vendors, other
+              users, or platform administrators
+            </li>
+            <li>Misuse of promotional codes or referral programs</li>
+            <li>Creating multiple accounts to circumvent restrictions</li>
+            <li>
+              Scraping, data mining, or automated data collection from the
+              Platform
+            </li>
+            <li>
+              Attempting to gain unauthorized access to any part of the Platform
+              or its systems
+            </li>
+            <li>Uploading malicious content, viruses, or harmful code</li>
+            <li>Posting false, misleading, or defamatory reviews</li>
+            <li>Interfering with the Platform's normal operations</li>
+          </ul>
+
+          <h3>5.2 Right to Restrict</h3>
+          <p>
+            We reserve the right to suspend, disable, or permanently delete your
+            account at our sole discretion, with or without notice, for any
+            reason including but not limited to:
+          </p>
+          <ul>
+            <li>Violation of these Terms</li>
+            <li>Fraudulent or illegal activity</li>
+            <li>Abusive behavior towards vendors or staff</li>
+            <li>Repeated no-shows or order cancellations</li>
+            <li>Any activity that harms the Platform or its community</li>
+          </ul>
+
+          <h3>5.3 Reviews and Ratings</h3>
+          <p>
+            Users may leave ratings and reviews for completed orders. Reviews
+            must be honest, factual, and based on genuine experience. We reserve
+            the right to remove reviews that are fraudulent, abusive,
+            defamatory, or violate these Terms. Users may edit or delete their
+            own reviews at any time.
+          </p>
+        </div>
+
+        <!-- Section 6: Intellectual Property -->
+        <div class="legal-section" id="intellectual-property">
+          <h2><span class="section-num">6</span> Intellectual Property</h2>
+
+          <h3>6.1 Platform License</h3>
+          <p>
+            UniFood grants you a limited, non-exclusive, non-transferable,
+            revocable license to access and use the Platform for its intended
+            purpose (ordering food or managing a vendor account). This license
+            does not include the right to:
+          </p>
+          <ul>
+            <li>Copy, modify, or distribute any part of the Platform</li>
+            <li>
+              Reverse engineer, decompile, or disassemble the Platform's
+              software
+            </li>
+            <li>
+              Use the Platform for any commercial purpose other than operating
+              an approved vendor account
+            </li>
+            <li>
+              Scrape, harvest, or collect data from the Platform through
+              automated means
+            </li>
+          </ul>
+
+          <h3>6.2 User Content</h3>
+          <p>
+            By uploading content to UniFood (including reviews, photos, and
+            profile images), you grant us a non-exclusive, worldwide,
+            royalty-free license to use, display, and distribute that content in
+            connection with the Platform's operation. You represent that you own
+            or have the rights to any content you upload.
+          </p>
+
+          <h3>6.3 Trademarks</h3>
+          <p>
+            UniFood, the UniFood logo, and all related names, logos, product and
+            service names, designs, and slogans are trademarks of UniFood. You
+            may not use these marks without our prior written permission.
+          </p>
+        </div>
+
+        <!-- Section 7: Liability -->
+        <div class="legal-section" id="liability">
+          <h2><span class="section-num">7</span> Liability and Disclaimers</h2>
+
+          <h3>7.1 "As-Is" Service</h3>
+          <p>
+            The Platform is provided on an "AS IS" and "AS AVAILABLE" basis. We
+            make no warranties or representations, express or implied, regarding
+            the Platform's reliability, availability, accuracy, or fitness for a
+            particular purpose. We do not guarantee that the Platform will be
+            error-free, uninterrupted, or free from security vulnerabilities.
+          </p>
+
+          <h3>7.2 Limitation of Liability</h3>
+          <div class="legal-highlight warning">
+            <strong>To the maximum extent permitted by law:</strong> UniFood's
+            total liability for any claims arising from or related to your use
+            of the Platform shall be limited to the total amount you paid for
+            orders through the Platform in the twelve (12) months preceding the
+            claim, or GH₵100, whichever is less.
+          </div>
+
+          <h3>7.3 Third-Party Vendor Liability</h3>
+          <p>UniFood expressly disclaims liability for:</p>
+          <ul>
+            <li>
+              The quality, safety, legality, or suitability of food prepared by
+              third-party vendors
+            </li>
+            <li>
+              The accuracy of menu descriptions or nutritional information
+              provided by vendors
+            </li>
+            <li>
+              Any illness, injury, or adverse health effects resulting from food
+              consumed through orders placed on the Platform
+            </li>
+            <li>
+              Any disputes between customers and vendors regarding food quality,
+              quantity, or preparation
+            </li>
+          </ul>
+
+          <h3>7.4 Force Majeure</h3>
+          <p>
+            UniFood shall not be liable for any failure or delay in performance
+            resulting from causes beyond our reasonable control, including but
+            not limited to natural disasters, pandemics, power outages, internet
+            failures, government actions, or civil unrest.
+          </p>
+        </div>
+
+        <!-- Section 8: Dispute Resolution -->
+        <div class="legal-section" id="disputes">
+          <h2><span class="section-num">8</span> Dispute Resolution</h2>
+
+          <h3>8.1 Governing Law</h3>
+          <p>
+            These Terms are governed by and construed in accordance with the
+            laws of the Republic of Ghana, without regard to its conflict of law
+            provisions.
+          </p>
+
+          <h3>8.2 Internal Dispute Resolution</h3>
+          <p>
+            If you have a dispute with a vendor regarding an order, we encourage
+            you to first use our in-app dispute resolution system. You may
+            report issues including wrong orders, missing items, food quality
+            concerns, and vendor no-shows through the Platform. Our support team
+            will review disputes and work to reach a fair resolution.
+          </p>
+
+          <h3>8.3 Arbitration</h3>
+          <p>
+            Any disputes arising out of or relating to these Terms that cannot
+            be resolved through internal dispute resolution shall be submitted
+            to binding arbitration in accordance with the Alternative Dispute
+            Resolution Act of Ghana. The arbitration shall take place in Accra,
+            Ghana.
+          </p>
+
+          <h3>8.4 Class Action Waiver</h3>
+          <p>
+            You agree that any dispute resolution proceedings will be conducted
+            only on an individual basis and not in a class, consolidated, or
+            representative action. You waive any right to participate in a class
+            action lawsuit or class-wide arbitration against UniFood.
+          </p>
+
+          <h3>8.5 Time Limitation</h3>
+          <p>
+            Any claim or cause of action arising from or relating to these Terms
+            or your use of the Platform must be filed within one (1) year after
+            the cause of action arises, or the claim is permanently barred.
+          </p>
+        </div>
+
+        <!-- Section 9: Vendor Agreement -->
+        <div class="legal-section" id="vendor-agreement">
+          <h2><span class="section-num">9</span> Vendor Agreement</h2>
+          <p>
+            This section constitutes additional terms applicable specifically to
+            vendor accounts ("Vendor Agreement").
+          </p>
+
+          <h3>9.1 Registration and Approval</h3>
+          <p>
+            Vendors must complete the registration process and receive
+            administrative approval before listing items on the Platform. We
+            reserve the right to reject vendor applications for any reason.
+            Approval may require submission of valid identification, business
+            registration documents, and other verification materials.
+          </p>
+
+          <h3>9.2 Express Consent to Listing</h3>
+          <p>
+            By registering as a vendor, you explicitly consent to being listed
+            on the UniFood platform as a food vendor. You understand and agree
+            that your business name, logo, menu items, prices, ratings, and
+            location will be publicly visible to all Platform users.
+          </p>
+
+          <h3>9.3 Commission and Fees</h3>
+          <p>
+            Vendors acknowledge that UniFood may charge a commission fee per
+            order processed through the Platform. The current commission rate
+            will be communicated during the approval process and may be updated
+            with reasonable notice. In the current version, no commission is
+            charged.
+          </p>
+
+          <h3>9.4 Menu Ownership and Accuracy</h3>
+          <p>Vendors represent and warrant that:</p>
+          <ul>
+            <li>
+              They own the rights to all photos, logos, and images uploaded to
+              the Platform
+            </li>
+            <li>
+              All menu descriptions, prices, and ingredient information are
+              accurate and up-to-date
+            </li>
+            <li>
+              They will promptly update availability when items are sold out
+            </li>
+            <li>
+              They comply with all applicable food safety and health regulations
+            </li>
+          </ul>
+
+          <h3>9.5 Order Fulfillment</h3>
+          <p>
+            Vendors agree to fulfill accepted orders in a timely manner and to
+            the quality standards described in their menu listings. Vendors must
+            promptly update order status (preparing, ready for pickup) to keep
+            customers informed.
+          </p>
+
+          <h3>9.6 Vendor Termination</h3>
+          <p>
+            Either party may terminate the vendor relationship at any time.
+            UniFood reserves the right to suspend or remove vendor accounts for
+            violations of these Terms, poor hygiene scores, repeated customer
+            complaints, or any other reason at our discretion.
+          </p>
+        </div>
+
+        <!-- Section 10: Modifications -->
+        <div class="legal-section" id="modifications">
+          <h2><span class="section-num">10</span> Modifications to Terms</h2>
+          <p>
+            We reserve the right to modify these Terms at any time. When we make
+            material changes, we will:
+          </p>
+          <ul>
+            <li>Update the "Last Updated" date at the top of this page</li>
+            <li>Increment the version number</li>
+            <li>Notify users via in-app notification or email</li>
+            <li>Require re-acceptance for significant changes</li>
+          </ul>
+          <p>
+            Your continued use of the Platform after changes are posted
+            constitutes acceptance of the modified Terms. If you do not agree to
+            the changes, you must stop using the Platform and delete your
+            account.
+          </p>
+        </div>
+
+        <!-- Section 11: Contact -->
+        <div class="legal-section" id="contact">
+          <h2><span class="section-num">11</span> Contact Information</h2>
+          <p>
+            If you have questions or concerns about these Terms of Service,
+            please contact us:
+          </p>
+          <ul>
+            <li><strong>Email:</strong> support@unifood.edu</li>
+            <li><strong>Office:</strong> Student Affairs Building, Level 2</li>
+            <li>
+              <strong>Platform:</strong> Use the in-app support ticket system
+            </li>
+          </ul>
+          <p>We aim to respond to all inquiries within 2 business days.</p>
+        </div>
+      </div>
+      <!-- end .legal-content -->
+
+      <!-- Footer -->
+      <footer class="legal-footer">
+        <p>
+          <a href="/privacy">Privacy Policy</a> &nbsp;|&nbsp;
+          <a href="/terms">Terms of Service</a> &nbsp;|&nbsp;
+          <a href="/">Return to Home</a>
+        </p>
+        <p style="margin-top: 0.5rem">
+          © <span id="footerYear">2024</span> UniFood. All rights reserved.
+        </p>
+      </footer>
+
+      <!-- Back to Top Button -->
+      <button
+        class="back-to-top"
+        id="backToTop"
+        title="Back to top"
+        aria-label="Back to top"
+      >
+        <i class="fas fa-arrow-up"></i>
+      </button>
+    </div>
+    <!-- end .legal-page -->
+
+    <script>
+      console.log("[TERMS] Terms of Service page loaded");
+
+      // Theme toggle
+      const themeToggle = document.getElementById("themeToggle");
+      const html = document.documentElement;
+
+      function loadTheme() {
+        const saved = localStorage.getItem("unifood-theme") || "light";
+        html.setAttribute("data-theme", saved);
+        themeToggle.querySelector("i").className =
+          saved === "dark" ? "fas fa-sun" : "fas fa-moon";
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const current = html.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        localStorage.setItem("unifood-theme", next);
+        themeToggle.querySelector("i").className =
+          next === "dark" ? "fas fa-sun" : "fas fa-moon";
+      });
+
+      loadTheme();
+
+      // Footer year
+      document.getElementById("footerYear").textContent =
+        new Date().getFullYear();
+
+      // Back to top
+      const backToTop = document.getElementById("backToTop");
+
+      window.addEventListener("scroll", () => {
+        backToTop.classList.toggle("show", window.scrollY > 300);
+      });
+
+      backToTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Smooth scroll for TOC links
+      document.querySelectorAll(".toc a").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          const targetId = link.getAttribute("href").substring(1);
+          const target = document.getElementById(targetId);
+          if (target) {
+            const offset = 80;
+            const top =
+              target.getBoundingClientRect().top + window.pageYOffset - offset;
+            window.scrollTo({ top, behavior: "smooth" });
+          }
+        });
+      });
+
+      console.log("[TERMS] ✓ Page initialized");
+    </script>
+  </body>
+</html>

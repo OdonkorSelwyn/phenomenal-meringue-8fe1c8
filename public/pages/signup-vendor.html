@@ -1,0 +1,1868 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniFood — Vendor Registration</title>
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/css/main.css" />
+
+    <style>
+      body {
+        font-family: "Inter", var(--font-family);
+      }
+
+      /* Alert Messages */
+      .alert {
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md);
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+        display: none;
+        align-items: flex-start;
+        gap: 0.5rem;
+        line-height: 1.4;
+      }
+
+      .alert.show {
+        display: flex;
+        animation: fadeInDown 0.3s ease;
+      }
+
+      .alert-error {
+        background: var(--danger-light);
+        color: var(--danger);
+        border: 1px solid rgba(231, 76, 60, 0.2);
+      }
+
+      .alert-success {
+        background: var(--success-light);
+        color: var(--success);
+        border: 1px solid rgba(39, 174, 96, 0.2);
+      }
+
+      .alert-info {
+        background: var(--info-light);
+        color: var(--info);
+        border: 1px solid rgba(52, 152, 219, 0.2);
+      }
+
+      .alert i {
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+
+      /* Loading button */
+      .btn.loading {
+        pointer-events: none;
+        opacity: 0.8;
+      }
+
+      .btn.loading .btn-text {
+        visibility: hidden;
+      }
+
+      .btn.loading::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+      }
+
+      .btn {
+        position: relative;
+      }
+
+      /* Form sections with dividers */
+      .form-section {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-section-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border-light);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .form-section-title i {
+        color: var(--primary);
+        font-size: 0.9rem;
+      }
+
+      /* Logo upload area */
+      .logo-upload-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .logo-preview-circle {
+        width: 100px;
+        height: 100px;
+        border-radius: var(--radius-full);
+        border: 3px dashed var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        background: var(--bg-tertiary);
+        position: relative;
+      }
+
+      .logo-preview-circle:hover {
+        border-color: var(--primary);
+        background: var(--primary-lighter);
+      }
+
+      .logo-preview-circle img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .logo-preview-circle .upload-icon {
+        font-size: 2.2rem;
+        color: var(--text-tertiary);
+        transition: color var(--transition-fast);
+      }
+
+      .logo-preview-circle:hover .upload-icon {
+        color: var(--primary);
+      }
+
+      .logo-preview-circle .remove-logo-btn {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--danger);
+        color: white;
+        border: 2px solid var(--bg-card);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        cursor: pointer;
+        transition: transform var(--transition-fast);
+        z-index: 2;
+      }
+
+      .logo-preview-circle .remove-logo-btn:hover {
+        transform: scale(1.15);
+      }
+
+      .logo-preview-circle.has-image .remove-logo-btn {
+        display: flex;
+      }
+
+      .logo-preview-circle.has-image {
+        border-style: solid;
+        border-color: var(--primary);
+      }
+
+      .logo-upload-text {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        text-align: center;
+      }
+
+      .logo-upload-text strong {
+        color: var(--primary);
+        cursor: pointer;
+      }
+
+      .logo-upload-text strong:hover {
+        text-decoration: underline;
+      }
+
+      /* Document upload area */
+      .doc-upload-area {
+        border: 2px dashed var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        background: var(--bg-tertiary);
+      }
+
+      .doc-upload-area:hover {
+        border-color: var(--primary);
+        background: var(--primary-lighter);
+      }
+
+      .doc-upload-area.has-file {
+        border-style: solid;
+        border-color: var(--success);
+        background: var(--success-light);
+      }
+
+      .doc-upload-area i.upload-doc-icon {
+        font-size: 2rem;
+        color: var(--text-tertiary);
+        margin-bottom: 0.5rem;
+        display: block;
+      }
+
+      .doc-upload-area.has-file i.upload-doc-icon {
+        color: var(--success);
+      }
+
+      .doc-upload-area p {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.25rem;
+      }
+
+      .doc-upload-area .file-types {
+        font-size: 0.72rem;
+        color: var(--text-tertiary);
+      }
+
+      .doc-file-info {
+        display: none;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        background: var(--bg-tertiary);
+        border-radius: var(--radius-md);
+        margin-top: 0.75rem;
+      }
+
+      .doc-file-info.show {
+        display: flex;
+      }
+
+      .doc-file-info .file-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        background: var(--info-light);
+        color: var(--info);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      .doc-file-info .file-details {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .doc-file-info .file-name {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .doc-file-info .file-size {
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+      }
+
+      .doc-file-info .file-remove {
+        color: var(--danger);
+        cursor: pointer;
+        font-size: 1rem;
+        padding: 0.3rem;
+        transition: transform var(--transition-fast);
+        background: none;
+        border: none;
+      }
+
+      .doc-file-info .file-remove:hover {
+        transform: scale(1.2);
+      }
+
+      /* Email availability */
+      .email-status {
+        display: none;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.78rem;
+        margin-top: 0.3rem;
+        font-weight: 500;
+      }
+
+      .email-status.show {
+        display: flex;
+      }
+      .email-status.available {
+        color: var(--success);
+      }
+      .email-status.taken {
+        color: var(--danger);
+      }
+      .email-status.checking {
+        color: var(--text-secondary);
+      }
+      .email-status i {
+        font-size: 0.7rem;
+      }
+
+      /* Terms section */
+      .terms-section {
+        margin-top: 0.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-light);
+      }
+
+      .terms-section .form-check {
+        margin-bottom: 1rem;
+      }
+
+      .terms-section .form-check-label {
+        font-size: 0.82rem;
+        line-height: 1.5;
+      }
+
+      /* Info callout */
+      .info-callout {
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius-md);
+        background: var(--info-light);
+        border-left: 4px solid var(--info);
+        margin-bottom: 1.25rem;
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        line-height: 1.5;
+      }
+
+      .info-callout strong {
+        display: block;
+        margin-bottom: 0.25rem;
+        color: var(--info);
+      }
+
+      /* Two-column row */
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      @media (max-width: 480px) {
+        .form-row {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-page">
+      <!-- Back to Login -->
+      <a href="/login" class="auth-back">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back to Login</span>
+      </a>
+
+      <!-- Theme Toggle -->
+      <button
+        class="auth-theme-toggle"
+        id="themeToggle"
+        title="Toggle dark/light mode"
+        aria-label="Toggle theme"
+      >
+        <i class="fas fa-moon"></i>
+      </button>
+
+      <div class="auth-container wide">
+        <div class="auth-card">
+          <!-- Header -->
+          <div class="auth-header">
+            <a href="/" class="auth-logo">
+              <i class="fas fa-utensils"></i>
+              UniFood
+            </a>
+            <h2>Register as Vendor</h2>
+            <p>Start selling food to students on campus</p>
+          </div>
+
+          <!-- Form Body -->
+          <div class="auth-body">
+            <!-- Info Callout -->
+            <div class="info-callout">
+              <strong
+                ><i class="fas fa-info-circle"></i> Approval Required</strong
+              >
+              After submitting your application, our admin team will review your
+              details. You'll be notified via email once your account is
+              approved and you can start accepting orders.
+            </div>
+
+            <!-- Alert Area -->
+            <div class="alert alert-error" id="signupAlert">
+              <i class="fas fa-exclamation-circle"></i>
+              <span id="signupAlertText">Error message here</span>
+            </div>
+
+            <div class="alert alert-success" id="signupSuccessAlert">
+              <i class="fas fa-check-circle"></i>
+              <span id="signupSuccessText">Success message here</span>
+            </div>
+
+            <form id="vendorSignupForm" novalidate>
+              <!-- ==============================
+                 SECTION: Business Information
+                 ============================== -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  <i class="fas fa-store"></i>
+                  Business Information
+                </div>
+
+                <!-- Business Logo -->
+                <div class="form-group">
+                  <label class="form-label"
+                    >Business Logo
+                    <span style="color: var(--text-tertiary); font-weight: 400"
+                      >(Recommended)</span
+                    ></label
+                  >
+                  <div class="logo-upload-area">
+                    <div
+                      class="logo-preview-circle"
+                      id="logoPreviewCircle"
+                      title="Click to upload logo"
+                    >
+                      <i
+                        class="fas fa-camera upload-icon"
+                        id="logoUploadIcon"
+                      ></i>
+                      <img
+                        id="logoPreviewImg"
+                        src=""
+                        alt="Logo preview"
+                        style="display: none"
+                      />
+                      <button
+                        type="button"
+                        class="remove-logo-btn"
+                        id="removeLogoBtn"
+                        title="Remove logo"
+                      >
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                    <div class="logo-upload-text">
+                      <strong id="logoClickText">Click to upload</strong> your
+                      business logo<br />
+                      JPEG, PNG, or WebP up to 5MB. Recommended: 1200×1200px
+                    </div>
+                  </div>
+                  <input
+                    type="file"
+                    id="logoInput"
+                    name="logo"
+                    accept="image/jpeg,image/png,image/webp"
+                    style="display: none"
+                  />
+                </div>
+
+                <!-- Business Name -->
+                <div class="form-group">
+                  <label class="form-label" for="businessName">
+                    Business Name <span class="required">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="businessName"
+                      name="business_name"
+                      placeholder="e.g., Campus Grill, Mama's Kitchen"
+                      required
+                    />
+                    <i class="fas fa-store input-icon"></i>
+                  </div>
+                  <span class="form-hint"
+                    >This will be displayed to students on the platform</span
+                  >
+                </div>
+
+                <!-- Contact Number & Location -->
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="contactNumber">
+                      Contact Number <span class="required">*</span>
+                    </label>
+                    <div class="input-group">
+                      <input
+                        type="tel"
+                        class="form-input"
+                        id="contactNumber"
+                        name="contact_number"
+                        placeholder="+233 XX XXX XXXX"
+                        autocomplete="tel"
+                        required
+                      />
+                      <i class="fas fa-phone input-icon"></i>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="locationField">
+                      Campus Location <span class="required">*</span>
+                    </label>
+                    <div class="input-group">
+                      <input
+                        type="text"
+                        class="form-input"
+                        id="locationField"
+                        name="location"
+                        placeholder="e.g., Student Centre, Block B"
+                        required
+                      />
+                      <i class="fas fa-map-marker-alt input-icon"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Business Registration Number -->
+                <div class="form-group">
+                  <label class="form-label" for="businessRegNumber">
+                    Business Registration Number
+                    <span style="color: var(--text-tertiary); font-weight: 400"
+                      >(Optional)</span
+                    >
+                  </label>
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="businessRegNumber"
+                      name="business_reg_number"
+                      placeholder="e.g., BN-12345678"
+                    />
+                    <i class="fas fa-id-card input-icon"></i>
+                  </div>
+                  <span class="form-hint"
+                    >If you have a registered business, enter the number
+                    here</span
+                  >
+                </div>
+              </div>
+
+              <!-- ==============================
+                 SECTION: Verification Documents
+                 ============================== -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  <i class="fas fa-file-alt"></i>
+                  Verification Document
+                </div>
+
+                <!-- ID Document Upload -->
+                <div class="form-group">
+                  <label class="form-label">
+                    ID Document
+                    <span style="color: var(--text-tertiary); font-weight: 400"
+                      >(Recommended)</span
+                    >
+                  </label>
+                  <div
+                    class="doc-upload-area"
+                    id="docUploadArea"
+                    title="Click to upload document"
+                  >
+                    <i
+                      class="fas fa-cloud-upload-alt upload-doc-icon"
+                      id="docUploadIcon"
+                    ></i>
+                    <p id="docUploadText">
+                      Click to upload a valid ID document
+                    </p>
+                    <span class="file-types"
+                      >JPEG, PNG, WebP, or PDF up to 5MB</span
+                    >
+                  </div>
+
+                  <input
+                    type="file"
+                    id="idDocInput"
+                    name="id_document"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    style="display: none"
+                  />
+
+                  <div class="doc-file-info" id="docFileInfo">
+                    <div class="file-icon">
+                      <i class="fas fa-file" id="docFileTypeIcon"></i>
+                    </div>
+                    <div class="file-details">
+                      <div class="file-name" id="docFileName">document.pdf</div>
+                      <div class="file-size" id="docFileSize">2.3 MB</div>
+                    </div>
+                    <button
+                      type="button"
+                      class="file-remove"
+                      id="removeDocBtn"
+                      title="Remove document"
+                    >
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+
+                  <span class="form-hint"
+                    >National ID, Passport, or Student ID. Helps speed up the
+                    approval process.</span
+                  >
+                </div>
+              </div>
+
+              <!-- ==============================
+                 SECTION: Account Credentials
+                 ============================== -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  <i class="fas fa-lock"></i>
+                  Account Credentials
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                  <label class="form-label" for="email">
+                    Email Address <span class="required">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input
+                      type="email"
+                      class="form-input"
+                      id="email"
+                      name="email"
+                      placeholder="business@email.com"
+                      autocomplete="email"
+                      required
+                    />
+                    <i class="fas fa-envelope input-icon"></i>
+                  </div>
+                  <div class="email-status" id="emailStatus">
+                    <i class="fas fa-circle-notch fa-spin"></i>
+                    <span id="emailStatusText">Checking availability...</span>
+                  </div>
+                  <span class="form-hint"
+                    >This will be used for login and notifications</span
+                  >
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                  <label class="form-label" for="password">
+                    Password <span class="required">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input
+                      type="password"
+                      class="form-input"
+                      id="password"
+                      name="password"
+                      placeholder="Create a strong password"
+                      autocomplete="new-password"
+                      required
+                    />
+                    <i class="fas fa-lock input-icon"></i>
+                    <span
+                      class="input-icon-right"
+                      id="togglePassword"
+                      title="Show password"
+                      style="cursor: pointer"
+                    >
+                      <i class="fas fa-eye"></i>
+                    </span>
+                  </div>
+
+                  <div
+                    class="password-strength"
+                    id="passwordStrength"
+                    style="display: none"
+                  >
+                    <div class="strength-bar-container">
+                      <div class="strength-bar-segment" id="seg1"></div>
+                      <div class="strength-bar-segment" id="seg2"></div>
+                      <div class="strength-bar-segment" id="seg3"></div>
+                      <div class="strength-bar-segment" id="seg4"></div>
+                      <div class="strength-bar-segment" id="seg5"></div>
+                    </div>
+                    <span class="strength-text" id="strengthText"></span>
+
+                    <ul class="password-requirements" id="passwordRequirements">
+                      <li id="reqLength">
+                        <i class="fas fa-circle"></i> At least 8 characters
+                      </li>
+                      <li id="reqUpper">
+                        <i class="fas fa-circle"></i> One uppercase letter (A-Z)
+                      </li>
+                      <li id="reqLower">
+                        <i class="fas fa-circle"></i> One lowercase letter (a-z)
+                      </li>
+                      <li id="reqNumber">
+                        <i class="fas fa-circle"></i> One number (0-9)
+                      </li>
+                      <li id="reqSpecial">
+                        <i class="fas fa-circle"></i> One special character
+                        (!@#$%...)
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                  <label class="form-label" for="confirmPassword">
+                    Confirm Password <span class="required">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input
+                      type="password"
+                      class="form-input"
+                      id="confirmPassword"
+                      name="confirm_password"
+                      placeholder="Re-enter your password"
+                      autocomplete="new-password"
+                      required
+                    />
+                    <i class="fas fa-lock input-icon"></i>
+                    <span
+                      class="input-icon-right"
+                      id="toggleConfirmPasswordBtn"
+                      title="Show password"
+                      style="cursor: pointer"
+                    >
+                      <i class="fas fa-eye"></i>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ==============================
+                 SECTION: Terms & Agreement
+                 ============================== -->
+              <div class="terms-section">
+                <label class="form-check">
+                  <input
+                    type="checkbox"
+                    id="termsCheckbox"
+                    name="terms_agreed"
+                    required
+                  />
+                  <span class="form-check-label">
+                    I agree to the
+                    <a href="/terms" target="_blank">Terms of Service</a> and
+                    <a href="/privacy" target="_blank">Privacy Policy</a>.
+                  </span>
+                </label>
+
+                <label class="form-check">
+                  <input
+                    type="checkbox"
+                    id="vendorConsent"
+                    name="vendor_consent"
+                    required
+                  />
+                  <span class="form-check-label">
+                    I consent to being listed on UniFood as a food vendor. I
+                    understand that a commission fee may apply per order, and I
+                    own the rights to any images or logos I upload. I accept the
+                    <a href="/terms#vendor-agreement" target="_blank"
+                      >Vendor Agreement</a
+                    >.
+                  </span>
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary btn-block btn-lg"
+                id="signupBtn"
+                style="margin-top: 0.5rem"
+              >
+                <span class="btn-text">
+                  <i class="fas fa-paper-plane"></i> Submit Application
+                </span>
+              </button>
+            </form>
+          </div>
+          <!-- end .auth-body -->
+
+          <!-- Footer -->
+          <div class="auth-footer">
+            Already have an account?
+            <a href="/login">Log In</a>
+            &nbsp;|&nbsp; Want to order instead?
+            <a href="/signup/student">Sign up as Student</a>
+          </div>
+        </div>
+        <!-- end .auth-card -->
+      </div>
+      <!-- end .auth-container -->
+    </div>
+    <!-- end .auth-page -->
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================
+         JAVASCRIPT — FIXED: JSON POST, proper toggles, session login
+         ============================================ -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        console.log("[SIGNUP-VENDOR] DOMContentLoaded fired");
+        console.log("[SIGNUP-VENDOR] Page script initializing...");
+
+        // ============================================================
+        // 1. THEME TOGGLE
+        // ============================================================
+        const themeToggle = document.getElementById("themeToggle");
+        const htmlEl = document.documentElement;
+
+        function loadTheme() {
+          const saved = localStorage.getItem("unifood-theme") || "light";
+          htmlEl.setAttribute("data-theme", saved);
+          themeToggle.querySelector("i").className =
+            saved === "dark" ? "fas fa-sun" : "fas fa-moon";
+          console.log(`[THEME] Loaded theme: ${saved}`);
+        }
+
+        themeToggle.addEventListener("click", () => {
+          const current = htmlEl.getAttribute("data-theme");
+          const next = current === "dark" ? "light" : "dark";
+          htmlEl.setAttribute("data-theme", next);
+          localStorage.setItem("unifood-theme", next);
+          themeToggle.querySelector("i").className =
+            next === "dark" ? "fas fa-sun" : "fas fa-moon";
+          console.log(`[THEME] Switched to: ${next}`);
+        });
+
+        loadTheme();
+
+        // ============================================================
+        // 2. DOM REFERENCES
+        // ============================================================
+        const form = document.getElementById("vendorSignupForm");
+        const signupBtn = document.getElementById("signupBtn");
+
+        const businessName = document.getElementById("businessName");
+        const contactNumber = document.getElementById("contactNumber");
+        const locationField = document.getElementById("locationField");
+        const businessRegNumber = document.getElementById("businessRegNumber");
+        const email = document.getElementById("email");
+        const password = document.getElementById("password");
+        const confirmPassword = document.getElementById("confirmPassword");
+        const termsCheckbox = document.getElementById("termsCheckbox");
+        const vendorConsent = document.getElementById("vendorConsent");
+
+        // Logo elements
+        const logoInput = document.getElementById("logoInput");
+        const logoPreviewCircle = document.getElementById("logoPreviewCircle");
+        const logoPreviewImg = document.getElementById("logoPreviewImg");
+        const logoUploadIcon = document.getElementById("logoUploadIcon");
+        const removeLogoBtn = document.getElementById("removeLogoBtn");
+        const logoClickText = document.getElementById("logoClickText");
+
+        // Document elements
+        const idDocInput = document.getElementById("idDocInput");
+        const docUploadArea = document.getElementById("docUploadArea");
+        const docUploadIcon = document.getElementById("docUploadIcon");
+        const docUploadText = document.getElementById("docUploadText");
+        const docFileInfo = document.getElementById("docFileInfo");
+        const docFileName = document.getElementById("docFileName");
+        const docFileSize = document.getElementById("docFileSize");
+        const docFileTypeIcon = document.getElementById("docFileTypeIcon");
+        const removeDocBtn = document.getElementById("removeDocBtn");
+
+        // Password strength elements
+        const passwordStrengthContainer =
+          document.getElementById("passwordStrength");
+        const strengthText = document.getElementById("strengthText");
+        const segments = [
+          document.getElementById("seg1"),
+          document.getElementById("seg2"),
+          document.getElementById("seg3"),
+          document.getElementById("seg4"),
+          document.getElementById("seg5"),
+        ];
+
+        console.log("[SIGNUP-VENDOR] DOM references acquired");
+        console.log("[SIGNUP-VENDOR] Form found?", !!form);
+        console.log("[SIGNUP-VENDOR] signupBtn found?", !!signupBtn);
+        console.log("[SIGNUP-VENDOR] locationField found?", !!locationField);
+
+        // ============================================================
+        // 3. HELPER FUNCTIONS
+        // ============================================================
+        function showToast(type, title, message, duration = 4000) {
+          const container = document.getElementById("toastContainer");
+          const icons = {
+            success: "fas fa-check-circle",
+            error: "fas fa-exclamation-circle",
+            warning: "fas fa-exclamation-triangle",
+            info: "fas fa-info-circle",
+          };
+          const toast = document.createElement("div");
+          toast.className = `toast ${type}`;
+          toast.innerHTML = `
+                <i class="${icons[type] || icons.info} toast-icon"></i>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" aria-label="Close"><i class="fas fa-times"></i></button>
+                <div class="toast-progress"></div>
+            `;
+          container.appendChild(toast);
+          console.log(`[TOAST] ${type}: ${title}`);
+          toast.querySelector(".toast-close").addEventListener("click", () => {
+            toast.style.animation = "fadeIn 0.3s ease reverse";
+            setTimeout(() => toast.remove(), 300);
+          });
+          setTimeout(() => {
+            if (toast.parentNode) {
+              toast.style.animation = "fadeIn 0.3s ease reverse";
+              setTimeout(() => toast.remove(), 300);
+            }
+          }, duration);
+        }
+
+        function showAlert(alertId, message) {
+          const alertEl = document.getElementById(alertId);
+          if (!alertEl) return;
+          const textEl = alertEl.querySelector("span");
+          if (textEl) textEl.textContent = message;
+          alertEl.classList.add("show");
+          alertEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          console.log(`[ALERT] ${alertId}: ${message}`);
+        }
+
+        function hideAlert(alertId) {
+          const alertEl = document.getElementById(alertId);
+          if (alertEl) alertEl.classList.remove("show");
+        }
+
+        function setInputError(input, message) {
+          if (!input) return;
+          input.classList.add("error");
+          input.classList.remove("success");
+          const group = input.closest(".form-group");
+          if (!group) return;
+          const existingError = group.querySelector(".form-error");
+          if (existingError) existingError.remove();
+          if (message) {
+            const errorEl = document.createElement("span");
+            errorEl.className = "form-error";
+            errorEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+            const inputGroup = input.closest(".input-group");
+            if (inputGroup) inputGroup.after(errorEl);
+            else input.after(errorEl);
+          }
+        }
+
+        function clearInputError(input) {
+          if (!input) return;
+          input.classList.remove("error");
+          const group = input.closest(".form-group");
+          if (!group) return;
+          const existingError = group.querySelector(".form-error");
+          if (existingError) existingError.remove();
+        }
+
+        function setInputSuccess(input) {
+          if (!input) return;
+          input.classList.remove("error");
+          input.classList.add("success");
+          const group = input.closest(".form-group");
+          if (!group) return;
+          const existingError = group.querySelector(".form-error");
+          if (existingError) existingError.remove();
+        }
+
+        // ============================================================
+        // 4. VALIDATION FUNCTIONS
+        // ============================================================
+        function validateBusinessNameField(value) {
+          if (!value || !value.trim())
+            return { valid: false, message: "Business name is required" };
+          const regex = /^[a-zA-ZÀ-ÿ0-9\s'&\-.,!]{2,100}$/;
+          if (!regex.test(value.trim())) {
+            if (value.trim().length < 2)
+              return {
+                valid: false,
+                message: "Business name must be at least 2 characters",
+              };
+            return {
+              valid: false,
+              message: "Business name contains invalid characters",
+            };
+          }
+          return { valid: true };
+        }
+
+        function validatePhoneFormat(value) {
+          if (!value || !value.trim())
+            return { valid: false, message: "Contact number is required" };
+          const regex = /^\+?[\d\s\-()]{10,15}$/;
+          if (!regex.test(value.trim()))
+            return {
+              valid: false,
+              message: "Please enter a valid phone number (10-15 digits)",
+            };
+          return { valid: true };
+        }
+
+        function validateEmailFormat(value) {
+          if (!value || !value.trim())
+            return { valid: false, message: "Email is required" };
+          const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+          if (!regex.test(value.trim()))
+            return {
+              valid: false,
+              message: "Please enter a valid email address",
+            };
+          return { valid: true };
+        }
+
+        function validatePasswordStrength(value) {
+          if (!value) return { valid: false, strength: 0, checks: {} };
+          const checks = {
+            minLength: value.length >= 8,
+            hasUpper: /[A-Z]/.test(value),
+            hasLower: /[a-z]/.test(value),
+            hasNumber: /[0-9]/.test(value),
+            hasSpecial: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/.test(value),
+          };
+          const strength = Object.values(checks).filter(Boolean).length;
+          return { valid: strength === 5, strength, checks };
+        }
+
+        function validateLocationField(value) {
+          if (!value || !value.trim())
+            return { valid: false, message: "Campus location is required" };
+          if (value.trim().length < 3)
+            return {
+              valid: false,
+              message: "Location must be at least 3 characters",
+            };
+          return { valid: true };
+        }
+
+        // ============================================================
+        // 5. REAL-TIME FIELD VALIDATION
+        // ============================================================
+        businessName.addEventListener("blur", () => {
+          if (!businessName.value.trim()) {
+            clearInputError(businessName);
+            return;
+          }
+          const result = validateBusinessNameField(businessName.value);
+          if (!result.valid) setInputError(businessName, result.message);
+          else setInputSuccess(businessName);
+        });
+
+        businessName.addEventListener("input", () => {
+          if (businessName.classList.contains("error")) {
+            const result = validateBusinessNameField(businessName.value);
+            if (result.valid) setInputSuccess(businessName);
+          }
+        });
+
+        contactNumber.addEventListener("blur", () => {
+          if (!contactNumber.value.trim()) {
+            clearInputError(contactNumber);
+            return;
+          }
+          const result = validatePhoneFormat(contactNumber.value);
+          if (!result.valid) setInputError(contactNumber, result.message);
+          else setInputSuccess(contactNumber);
+        });
+
+        contactNumber.addEventListener("input", () => {
+          if (contactNumber.classList.contains("error")) {
+            const result = validatePhoneFormat(contactNumber.value);
+            if (result.valid) setInputSuccess(contactNumber);
+          }
+        });
+
+        locationField.addEventListener("blur", () => {
+          if (!locationField.value.trim()) {
+            clearInputError(locationField);
+            return;
+          }
+          const result = validateLocationField(locationField.value);
+          if (!result.valid) setInputError(locationField, result.message);
+          else setInputSuccess(locationField);
+        });
+
+        locationField.addEventListener("input", () => {
+          if (locationField.classList.contains("error")) {
+            const result = validateLocationField(locationField.value);
+            if (result.valid) setInputSuccess(locationField);
+          }
+        });
+
+        // --- Email (with availability check) ---
+        let emailCheckTimeout = null;
+        const emailStatus = document.getElementById("emailStatus");
+        const emailStatusText = document.getElementById("emailStatusText");
+
+        email.addEventListener("input", () => {
+          if (emailCheckTimeout) clearTimeout(emailCheckTimeout);
+          const value = email.value.trim();
+
+          if (email.classList.contains("error")) {
+            const result = validateEmailFormat(value);
+            if (result.valid) clearInputError(email);
+          }
+
+          const formatResult = validateEmailFormat(value);
+          if (!value || !formatResult.valid) {
+            if (emailStatus) emailStatus.classList.remove("show");
+            return;
+          }
+
+          if (emailStatus) {
+            emailStatus.className = "email-status show checking";
+            emailStatus.querySelector("i").className =
+              "fas fa-circle-notch fa-spin";
+            emailStatusText.textContent = "Checking availability...";
+          }
+
+          emailCheckTimeout = setTimeout(async () => {
+            console.log(`[SIGNUP-VENDOR] Checking email: ${value}`);
+            try {
+              const response = await fetch("/api/auth/check-email", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: value }),
+              });
+              const data = await response.json();
+              if (emailStatus) {
+                if (data.available) {
+                  emailStatus.className = "email-status show available";
+                  emailStatus.querySelector("i").className =
+                    "fas fa-check-circle";
+                  emailStatusText.textContent = "Email is available";
+                  setInputSuccess(email);
+                } else {
+                  emailStatus.className = "email-status show taken";
+                  emailStatus.querySelector("i").className =
+                    "fas fa-times-circle";
+                  emailStatusText.textContent =
+                    "This email is already registered";
+                  setInputError(
+                    email,
+                    "An account with this email already exists",
+                  );
+                }
+              }
+            } catch (err) {
+              console.error("[SIGNUP-VENDOR] Email check error:", err);
+              if (emailStatus) emailStatus.classList.remove("show");
+            }
+          }, 600);
+        });
+
+        email.addEventListener("blur", () => {
+          if (!email.value.trim()) {
+            clearInputError(email);
+            if (emailStatus) emailStatus.classList.remove("show");
+            return;
+          }
+          const result = validateEmailFormat(email.value);
+          if (!result.valid) {
+            setInputError(email, result.message);
+            if (emailStatus) emailStatus.classList.remove("show");
+          }
+        });
+
+        // ============================================================
+        // 6. PASSWORD STRENGTH BAR
+        // ============================================================
+        const strengthLabels = [
+          "",
+          "Very Weak",
+          "Weak",
+          "Fair",
+          "Strong",
+          "Very Strong",
+        ];
+
+        function updateRequirement(elementId, met) {
+          const el = document.getElementById(elementId);
+          if (!el) return;
+          if (met) {
+            el.classList.add("met");
+            el.querySelector("i").className = "fas fa-check-circle";
+          } else {
+            el.classList.remove("met");
+            el.querySelector("i").className = "fas fa-circle";
+          }
+        }
+
+        function updatePasswordStrengthUI(value) {
+          if (!value) {
+            if (passwordStrengthContainer)
+              passwordStrengthContainer.style.display = "none";
+            return;
+          }
+
+          if (passwordStrengthContainer)
+            passwordStrengthContainer.style.display = "block";
+          const result = validatePasswordStrength(value);
+          const { strength, checks } = result;
+
+          segments.forEach((seg, index) => {
+            if (!seg) return;
+            seg.className = "strength-bar-segment";
+            if (index < strength)
+              seg.classList.add("active", `strength-${strength}`);
+          });
+
+          if (strengthText) {
+            strengthText.textContent = strengthLabels[strength] || "";
+            strengthText.className = `strength-text strength-${strength}`;
+          }
+
+          updateRequirement("reqLength", checks.minLength);
+          updateRequirement("reqUpper", checks.hasUpper);
+          updateRequirement("reqLower", checks.hasLower);
+          updateRequirement("reqNumber", checks.hasNumber);
+          updateRequirement("reqSpecial", checks.hasSpecial);
+        }
+
+        password.addEventListener("input", () => {
+          updatePasswordStrengthUI(password.value);
+          if (confirmPassword.value) {
+            if (confirmPassword.value !== password.value)
+              setInputError(confirmPassword, "Passwords do not match");
+            else setInputSuccess(confirmPassword);
+          }
+          if (password.classList.contains("error") && password.value) {
+            const result = validatePasswordStrength(password.value);
+            if (result.valid) clearInputError(password);
+          }
+        });
+
+        password.addEventListener("blur", () => {
+          if (!password.value) {
+            clearInputError(password);
+            if (passwordStrengthContainer)
+              passwordStrengthContainer.style.display = "none";
+            return;
+          }
+          const result = validatePasswordStrength(password.value);
+          if (!result.valid)
+            setInputError(password, "Password does not meet all requirements");
+        });
+
+        confirmPassword.addEventListener("input", () => {
+          if (!confirmPassword.value) {
+            clearInputError(confirmPassword);
+            return;
+          }
+          if (confirmPassword.value !== password.value)
+            setInputError(confirmPassword, "Passwords do not match");
+          else setInputSuccess(confirmPassword);
+        });
+
+        confirmPassword.addEventListener("blur", () => {
+          if (!confirmPassword.value) {
+            clearInputError(confirmPassword);
+            return;
+          }
+          if (confirmPassword.value !== password.value)
+            setInputError(confirmPassword, "Passwords do not match");
+          else setInputSuccess(confirmPassword);
+        });
+
+        // ============================================================
+        // 7. PASSWORD VISIBILITY TOGGLES (FIXED)
+        // ============================================================
+        function attachToggle(toggleId, inputEl) {
+          const toggle = document.getElementById(toggleId);
+          if (!toggle || !inputEl) {
+            console.warn(
+              `[SIGNUP-VENDOR] Missing toggle or input: ${toggleId}`,
+            );
+            return;
+          }
+
+          toggle.style.cursor = "pointer";
+
+          toggle.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const isPassword = inputEl.type === "password";
+            inputEl.type = isPassword ? "text" : "password";
+
+            const icon = toggle.querySelector("i");
+            if (icon) {
+              icon.className = isPassword ? "fas fa-eye-slash" : "fas fa-eye";
+            }
+
+            console.log(
+              `[SIGNUP-VENDOR] ${toggleId} toggled → ${inputEl.type}`,
+            );
+          });
+        }
+
+        attachToggle("togglePassword", password);
+        attachToggle("toggleConfirmPasswordBtn", confirmPassword);
+
+        // ============================================================
+        // 8. LOGO UPLOAD
+        // ============================================================
+        let selectedLogoFile = null;
+
+        if (logoPreviewCircle) {
+          logoPreviewCircle.addEventListener("click", (e) => {
+            if (e.target.closest(".remove-logo-btn")) return;
+            logoInput.click();
+          });
+        }
+
+        if (logoClickText) {
+          logoClickText.addEventListener("click", () => logoInput.click());
+        }
+
+        if (logoInput) {
+          logoInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+            if (!allowedTypes.includes(file.type)) {
+              showToast(
+                "error",
+                "Invalid File Type",
+                "Please upload a JPEG, PNG, or WebP image.",
+              );
+              logoInput.value = "";
+              return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+              showToast(
+                "error",
+                "File Too Large",
+                "Logo must be less than 5MB.",
+              );
+              logoInput.value = "";
+              return;
+            }
+
+            selectedLogoFile = file;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+              if (logoPreviewImg) {
+                logoPreviewImg.src = event.target.result;
+                logoPreviewImg.style.display = "block";
+              }
+              if (logoUploadIcon) logoUploadIcon.style.display = "none";
+              if (logoPreviewCircle)
+                logoPreviewCircle.classList.add("has-image");
+            };
+            reader.readAsDataURL(file);
+            showToast(
+              "success",
+              "Logo Selected",
+              `${file.name} ready for upload.`,
+            );
+          });
+        }
+
+        if (removeLogoBtn) {
+          removeLogoBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectedLogoFile = null;
+            if (logoInput) logoInput.value = "";
+            if (logoPreviewImg) {
+              logoPreviewImg.src = "";
+              logoPreviewImg.style.display = "none";
+            }
+            if (logoUploadIcon) logoUploadIcon.style.display = "block";
+            if (logoPreviewCircle)
+              logoPreviewCircle.classList.remove("has-image");
+            showToast("info", "Logo Removed", "Business logo cleared.");
+          });
+        }
+
+        if (logoPreviewCircle) {
+          logoPreviewCircle.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            logoPreviewCircle.style.borderColor = "var(--primary)";
+            logoPreviewCircle.style.background = "var(--primary-lighter)";
+          });
+          logoPreviewCircle.addEventListener("dragleave", () => {
+            if (!logoPreviewCircle.classList.contains("has-image")) {
+              logoPreviewCircle.style.borderColor = "";
+              logoPreviewCircle.style.background = "";
+            }
+          });
+          logoPreviewCircle.addEventListener("drop", (e) => {
+            e.preventDefault();
+            logoPreviewCircle.style.borderColor = "";
+            logoPreviewCircle.style.background = "";
+            if (e.dataTransfer.files.length > 0) {
+              logoInput.files = e.dataTransfer.files;
+              logoInput.dispatchEvent(new Event("change"));
+            }
+          });
+        }
+
+        // ============================================================
+        // 9. ID DOCUMENT UPLOAD
+        // ============================================================
+        let selectedDocFile = null;
+
+        if (docUploadArea) {
+          docUploadArea.addEventListener("click", () => {
+            idDocInput.click();
+          });
+        }
+
+        if (idDocInput) {
+          idDocInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const allowedTypes = [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "application/pdf",
+            ];
+            if (!allowedTypes.includes(file.type)) {
+              showToast(
+                "error",
+                "Invalid File Type",
+                "Please upload a JPEG, PNG, WebP, or PDF file.",
+              );
+              idDocInput.value = "";
+              return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+              showToast(
+                "error",
+                "File Too Large",
+                "Document must be less than 5MB.",
+              );
+              idDocInput.value = "";
+              return;
+            }
+
+            selectedDocFile = file;
+
+            if (docUploadArea) docUploadArea.classList.add("has-file");
+            if (docUploadIcon)
+              docUploadIcon.className = "fas fa-check-circle upload-doc-icon";
+            if (docUploadText)
+              docUploadText.textContent = "Document selected ✓";
+            if (docFileName) docFileName.textContent = file.name;
+            if (docFileSize)
+              docFileSize.textContent =
+                (file.size / 1024 / 1024).toFixed(2) + " MB";
+            if (docFileTypeIcon) {
+              docFileTypeIcon.className =
+                file.type === "application/pdf"
+                  ? "fas fa-file-pdf"
+                  : "fas fa-file-image";
+            }
+            if (docFileInfo) docFileInfo.classList.add("show");
+            showToast(
+              "success",
+              "Document Selected",
+              `${file.name} ready for upload.`,
+            );
+          });
+        }
+
+        if (removeDocBtn) {
+          removeDocBtn.addEventListener("click", () => {
+            selectedDocFile = null;
+            if (idDocInput) idDocInput.value = "";
+            if (docUploadArea) docUploadArea.classList.remove("has-file");
+            if (docUploadIcon)
+              docUploadIcon.className =
+                "fas fa-cloud-upload-alt upload-doc-icon";
+            if (docUploadText)
+              docUploadText.textContent = "Click to upload a valid ID document";
+            if (docFileInfo) docFileInfo.classList.remove("show");
+            showToast("info", "Document Removed", "ID document cleared.");
+          });
+        }
+
+        if (docUploadArea) {
+          docUploadArea.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            docUploadArea.style.borderColor = "var(--primary)";
+            docUploadArea.style.background = "var(--primary-lighter)";
+          });
+          docUploadArea.addEventListener("dragleave", () => {
+            if (!docUploadArea.classList.contains("has-file")) {
+              docUploadArea.style.borderColor = "";
+              docUploadArea.style.background = "";
+            }
+          });
+          docUploadArea.addEventListener("drop", (e) => {
+            e.preventDefault();
+            docUploadArea.style.borderColor = "";
+            docUploadArea.style.background = "";
+            if (e.dataTransfer.files.length > 0) {
+              idDocInput.files = e.dataTransfer.files;
+              idDocInput.dispatchEvent(new Event("change"));
+            }
+          });
+        }
+
+        // ============================================================
+        // 10. FORM SUBMISSION — JSON POST with session-based auth
+        // ============================================================
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          console.log("[SIGNUP-VENDOR] ── Form submitted ──");
+
+          hideAlert("signupAlert");
+          hideAlert("signupSuccessAlert");
+
+          // ---- Client-side validation ----
+          let hasErrors = false;
+          let firstErrorField = null;
+
+          const bnResult = validateBusinessNameField(businessName.value);
+          if (!bnResult.valid) {
+            setInputError(businessName, bnResult.message);
+            hasErrors = true;
+            if (!firstErrorField) firstErrorField = businessName;
+          } else {
+            setInputSuccess(businessName);
+          }
+
+          const cnResult = validatePhoneFormat(contactNumber.value);
+          if (!cnResult.valid) {
+            setInputError(contactNumber, cnResult.message);
+            hasErrors = true;
+            if (!firstErrorField) firstErrorField = contactNumber;
+          } else {
+            setInputSuccess(contactNumber);
+          }
+
+          const locResult = validateLocationField(locationField.value);
+          if (!locResult.valid) {
+            setInputError(locationField, locResult.message);
+            hasErrors = true;
+            if (!firstErrorField) firstErrorField = locationField;
+          } else {
+            setInputSuccess(locationField);
+          }
+
+          const emResult = validateEmailFormat(email.value);
+          if (!emResult.valid) {
+            setInputError(email, emResult.message);
+            hasErrors = true;
+            if (!firstErrorField) firstErrorField = email;
+          } else {
+            if (emailStatus && emailStatus.classList.contains("taken")) {
+              setInputError(email, "This email is already registered");
+              hasErrors = true;
+              if (!firstErrorField) firstErrorField = email;
+            } else {
+              setInputSuccess(email);
+            }
+          }
+
+          if (!password.value) {
+            setInputError(password, "Password is required");
+            hasErrors = true;
+            if (!firstErrorField) firstErrorField = password;
+          } else {
+            const pwResult = validatePasswordStrength(password.value);
+            if (!pwResult.valid) {
+              setInputError(
+                password,
+                "Password does not meet all requirements",
+              );
+              hasErrors = true;
+              if (!firstErrorField) firstErrorField = password;
+            } else {
+              setInputSuccess(password);
+            }
+          }
+
+          if (!confirmPassword.value) {
+            setInputError(confirmPassword, "Please confirm your password");
+            hasErrors = true;
+            if (!firstErrorField) firstErrorField = confirmPassword;
+          } else if (confirmPassword.value !== password.value) {
+            setInputError(confirmPassword, "Passwords do not match");
+            hasErrors = true;
+            if (!firstErrorField) firstErrorField = confirmPassword;
+          } else {
+            setInputSuccess(confirmPassword);
+          }
+
+          if (!termsCheckbox.checked) {
+            hasErrors = true;
+            if (!firstErrorField) firstErrorField = termsCheckbox;
+            showToast(
+              "warning",
+              "Terms Required",
+              "You must agree to the Terms of Service and Privacy Policy.",
+            );
+            termsCheckbox.closest(".form-check").style.outline =
+              "2px solid var(--danger)";
+            termsCheckbox.closest(".form-check").style.borderRadius =
+              "var(--radius-md)";
+            termsCheckbox.closest(".form-check").style.padding = "0.5rem";
+            setTimeout(() => {
+              termsCheckbox.closest(".form-check").style.outline = "";
+              termsCheckbox.closest(".form-check").style.padding = "";
+            }, 3000);
+          }
+
+          if (!vendorConsent.checked) {
+            hasErrors = true;
+            if (!firstErrorField) firstErrorField = vendorConsent;
+            showToast(
+              "warning",
+              "Vendor Consent Required",
+              "You must accept the Vendor Agreement.",
+            );
+            vendorConsent.closest(".form-check").style.outline =
+              "2px solid var(--danger)";
+            vendorConsent.closest(".form-check").style.borderRadius =
+              "var(--radius-md)";
+            vendorConsent.closest(".form-check").style.padding = "0.5rem";
+            setTimeout(() => {
+              vendorConsent.closest(".form-check").style.outline = "";
+              vendorConsent.closest(".form-check").style.padding = "";
+            }, 3000);
+          }
+
+          if (hasErrors) {
+            console.log("[SIGNUP-VENDOR] Client-side validation failed");
+            showAlert(
+              "signupAlert",
+              "Please fix the errors below and try again.",
+            );
+            if (firstErrorField) {
+              firstErrorField.scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+              });
+              if (firstErrorField.focus) firstErrorField.focus();
+            }
+            return;
+          }
+
+          // ---- Submit as JSON ----
+          signupBtn.classList.add("loading");
+          signupBtn.disabled = true;
+          console.log(
+            "[SIGNUP-VENDOR] Sending vendor signup request as JSON...",
+          );
+
+          try {
+            const response = await fetch("/api/auth/signup/vendor", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                business_name: businessName.value.trim(),
+                contact_number: contactNumber.value.trim(),
+                location: locationField.value.trim(),
+                email: email.value.trim().toLowerCase(),
+                password: password.value,
+                business_reg_number: businessRegNumber
+                  ? businessRegNumber.value.trim()
+                  : "",
+                terms_agreed: true,
+              }),
+            });
+
+            const contentType = response.headers.get("content-type");
+            let data;
+
+            if (contentType && contentType.includes("application/json")) {
+              data = await response.json();
+            } else {
+              const text = await response.text();
+              console.error(
+                "[SIGNUP-VENDOR] Non-JSON response:",
+                text.substring(0, 200),
+              );
+              throw new Error(
+                "Server returned non-JSON response. Check that /api/auth/signup/vendor route exists.",
+              );
+            }
+
+            console.log("[SIGNUP-VENDOR] Response:", {
+              status: response.status,
+              data,
+            });
+
+            if (response.ok && data.success) {
+              console.log("[SIGNUP-VENDOR] ✓ Vendor registered successfully!");
+
+              showAlert(
+                "signupSuccessAlert",
+                data.message || "Application submitted successfully!",
+              );
+              showToast(
+                "success",
+                "Account Created! 🎉",
+                "Redirecting to your dashboard...",
+                3000,
+              );
+
+              // Upload logo AFTER account is created (session is now active)
+              if (selectedLogoFile) {
+                console.log("[SIGNUP-VENDOR] Uploading logo...");
+                try {
+                  const logoFormData = new FormData();
+                  logoFormData.append("logo", selectedLogoFile);
+                  const logoRes = await fetch("/api/vendor/settings/logo", {
+                    method: "POST",
+                    body: logoFormData,
+                  });
+                  if (logoRes.ok) {
+                    console.log("[SIGNUP-VENDOR] Logo uploaded successfully");
+                  } else {
+                    console.warn(
+                      "[SIGNUP-VENDOR] Logo upload failed (non-critical)",
+                    );
+                  }
+                } catch (logoErr) {
+                  console.warn(
+                    "[SIGNUP-VENDOR] Logo upload error (non-critical):",
+                    logoErr,
+                  );
+                }
+              }
+
+              // Disable form
+              form
+                .querySelectorAll("input, button, select, textarea")
+                .forEach((el) => (el.disabled = true));
+
+              // Redirect to vendor dashboard (session already set by server)
+              setTimeout(() => {
+                window.location.href = data.redirect || "/dashboard/vendor";
+              }, 2000);
+            } else {
+              console.log(`[SIGNUP-VENDOR] ✗ Failed: ${data.error}`);
+              showAlert(
+                "signupAlert",
+                data.error || "Registration failed. Please try again.",
+              );
+
+              // Highlight specific field errors
+              if (data.error) {
+                const err = data.error.toLowerCase();
+                if (err.includes("email")) setInputError(email, data.error);
+                else if (err.includes("business name"))
+                  setInputError(businessName, data.error);
+                else if (err.includes("phone") || err.includes("contact"))
+                  setInputError(contactNumber, data.error);
+                else if (err.includes("password"))
+                  setInputError(password, data.error);
+                else if (err.includes("location"))
+                  setInputError(locationField, data.error);
+              }
+            }
+          } catch (err) {
+            console.error("[SIGNUP-VENDOR] Request error:", err);
+            showAlert(
+              "signupAlert",
+              err.message ||
+                "Unable to connect to server. Please check your connection and try again.",
+            );
+            showToast(
+              "error",
+              "Connection Error",
+              "Could not reach the server.",
+            );
+          } finally {
+            signupBtn.classList.remove("loading");
+            signupBtn.disabled = false;
+          }
+        });
+
+        // ============================================================
+        // 11. CHECK IF ALREADY LOGGED IN
+        // ============================================================
+        async function checkAuth() {
+          try {
+            const response = await fetch("/api/auth/check");
+            const data = await response.json();
+            if (data.authenticated) {
+              console.log(
+                `[SIGNUP-VENDOR] Already logged in as: ${data.user.role}`,
+              );
+              showToast(
+                "info",
+                "Already Logged In",
+                "Redirecting to dashboard...",
+              );
+              setTimeout(() => {
+                window.location.href = `/dashboard/${data.user.role}`;
+              }, 1000);
+            }
+          } catch (err) {
+            console.log("[SIGNUP-VENDOR] Auth check failed:", err.message);
+          }
+        }
+
+        checkAuth();
+
+        // ============================================================
+        // 12. FOCUS FIRST INPUT ON LOAD
+        // ============================================================
+        setTimeout(() => {
+          businessName.focus();
+          console.log("[SIGNUP-VENDOR] Focused business name input");
+        }, 300);
+
+        console.log("[SIGNUP-VENDOR] ✓ Page fully initialized");
+      });
+    </script>
+  </body>
+</html>

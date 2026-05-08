@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="UniFood — University food ordering platform. Order ahead, skip the queue, pick up fresh meals from campus vendors."
+    />
+    <meta
+      name="keywords"
+      content="university, food, ordering, campus, vendor, meals"
+    />
+    <title>UniFood — Food for Students, by Students</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/css/main.css" />
+
+    <style>
+      /* Landing-page-specific font override */
+      body {
+        font-family: "Inter", var(--font-family);
+      }
+
+      /* Floating food emojis background decoration */
+      .floating-foods {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .floating-foods .food-item {
+        position: absolute;
+        font-size: 2rem;
+        opacity: 0.08;
+        animation: floatRandom 20s linear infinite;
+      }
+
+      .floating-foods .food-item:nth-child(1) {
+        left: 5%;
+        top: 20%;
+        animation-delay: 0s;
+        animation-duration: 18s;
+      }
+      .floating-foods .food-item:nth-child(2) {
+        left: 15%;
+        top: 60%;
+        animation-delay: -3s;
+        animation-duration: 22s;
+      }
+      .floating-foods .food-item:nth-child(3) {
+        left: 30%;
+        top: 10%;
+        animation-delay: -5s;
+        animation-duration: 25s;
+      }
+      .floating-foods .food-item:nth-child(4) {
+        left: 45%;
+        top: 70%;
+        animation-delay: -7s;
+        animation-duration: 19s;
+      }
+      .floating-foods .food-item:nth-child(5) {
+        left: 60%;
+        top: 30%;
+        animation-delay: -2s;
+        animation-duration: 23s;
+      }
+      .floating-foods .food-item:nth-child(6) {
+        left: 75%;
+        top: 80%;
+        animation-delay: -9s;
+        animation-duration: 20s;
+      }
+      .floating-foods .food-item:nth-child(7) {
+        left: 85%;
+        top: 15%;
+        animation-delay: -4s;
+        animation-duration: 21s;
+      }
+      .floating-foods .food-item:nth-child(8) {
+        left: 90%;
+        top: 50%;
+        animation-delay: -6s;
+        animation-duration: 17s;
+      }
+      .floating-foods .food-item:nth-child(9) {
+        left: 25%;
+        top: 85%;
+        animation-delay: -8s;
+        animation-duration: 24s;
+      }
+      .floating-foods .food-item:nth-child(10) {
+        left: 50%;
+        top: 45%;
+        animation-delay: -1s;
+        animation-duration: 26s;
+      }
+
+      @keyframes floatRandom {
+        0% {
+          transform: translateY(0) rotate(0deg);
+        }
+        25% {
+          transform: translateY(-30px) rotate(5deg);
+        }
+        50% {
+          transform: translateY(-15px) rotate(-3deg);
+        }
+        75% {
+          transform: translateY(-40px) rotate(4deg);
+        }
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+      }
+
+      /* Stats counter section */
+      .stats-section {
+        padding: 3rem 2rem;
+        background: var(--primary);
+        color: white;
+      }
+
+      .stats-row {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        flex-wrap: wrap;
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .stat-item {
+        text-align: center;
+      }
+
+      .stat-item .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .stat-item .stat-label-text {
+        font-size: 0.9rem;
+        opacity: 0.85;
+        margin-top: 0.25rem;
+      }
+
+      /* CTA section */
+      .cta-section {
+        padding: 5rem 2rem;
+        text-align: center;
+        background: var(--bg-primary);
+      }
+
+      .cta-section h2 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+      }
+
+      .cta-section p {
+        color: var(--text-secondary);
+        font-size: 1.05rem;
+        margin-bottom: 2rem;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .cta-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .cta-buttons .btn {
+        padding: 0.85rem 2rem;
+        border-radius: var(--radius-xl);
+        font-size: 1rem;
+      }
+
+      /* Vendor CTA Card */
+      .vendor-cta-section {
+        padding: 5rem 2rem;
+        background: var(--bg-secondary);
+      }
+
+      .vendor-cta-card {
+        max-width: 900px;
+        margin: 0 auto;
+        background: linear-gradient(
+          135deg,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f3460 100%
+        );
+        border-radius: var(--radius-xl);
+        padding: 3rem;
+        display: flex;
+        align-items: center;
+        gap: 3rem;
+        color: white;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .vendor-cta-card::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(231, 76, 60, 0.15);
+      }
+
+      .vendor-cta-card .cta-text {
+        flex: 1;
+        position: relative;
+        z-index: 1;
+      }
+
+      .vendor-cta-card h2 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin-bottom: 0.75rem;
+        color: white;
+      }
+
+      .vendor-cta-card p {
+        font-size: 1rem;
+        opacity: 0.85;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+      }
+
+      .vendor-cta-card .cta-features {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .vendor-cta-card .cta-feature {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+      }
+
+      .vendor-cta-card .cta-feature i {
+        color: var(--primary);
+        font-size: 0.85rem;
+      }
+
+      .vendor-cta-card .cta-emoji {
+        font-size: 6rem;
+        position: relative;
+        z-index: 1;
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @media (max-width: 768px) {
+        .vendor-cta-card {
+          flex-direction: column;
+          text-align: center;
+          padding: 2rem;
+          gap: 1.5rem;
+        }
+        .vendor-cta-card .cta-features {
+          grid-template-columns: 1fr;
+          text-align: left;
+        }
+        .vendor-cta-card .cta-emoji {
+          font-size: 4rem;
+        }
+        .stats-row {
+          gap: 2rem;
+        }
+        .stat-item .stat-number {
+          font-size: 2rem;
+        }
+      }
+
+      /* Mobile hamburger for landing nav */
+      .mobile-menu-btn {
+        display: none;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        align-items: center;
+        justify-content: center;
+        color: var(--text-inverse);
+        font-size: 1.2rem;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        transition: all var(--transition-fast);
+      }
+
+      .landing-nav.scrolled .mobile-menu-btn {
+        color: var(--text-primary);
+        background: var(--bg-tertiary);
+      }
+
+      .mobile-menu-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      @media (max-width: 768px) {
+        .mobile-menu-btn {
+          display: flex;
+        }
+        .nav-actions {
+          display: none !important;
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          background: var(--bg-secondary);
+          flex-direction: column;
+          padding: 1rem;
+          gap: 0.5rem;
+          box-shadow: var(--shadow-lg);
+          border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+        .nav-actions.show {
+          display: flex !important;
+        }
+        .nav-actions .btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="landing-page">
+      <!-- ============================================
+             NAVIGATION BAR
+             ============================================ -->
+      <nav class="landing-nav" id="landingNav">
+        <a href="/" class="logo">
+          <i class="fas fa-utensils"></i>
+          <span>UniFood</span>
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button
+          class="mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-label="Toggle navigation menu"
+        >
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="nav-actions" id="navActions">
+          <!-- Theme Toggle -->
+          <button
+            class="theme-toggle-landing"
+            id="themeToggleLanding"
+            title="Toggle dark/light mode"
+            aria-label="Toggle theme"
+          >
+            <i class="fas fa-moon"></i>
+          </button>
+
+          <a
+            href="/login"
+            class="btn btn-outline"
+            style="border-color: rgba(255, 255, 255, 0.4); color: #fff"
+          >
+            <i class="fas fa-sign-in-alt"></i> Log In
+          </a>
+          <a href="/login" class="btn btn-primary">
+            <i class="fas fa-user-plus"></i> Sign Up
+          </a>
+        </div>
+      </nav>
+
+      <!-- ============================================
+             HERO SECTION
+             ============================================ -->
+      <section class="hero-section">
+        <!-- Floating food background -->
+        <div class="floating-foods">
+          <span class="food-item">🍔</span>
+          <span class="food-item">🍕</span>
+          <span class="food-item">🥗</span>
+          <span class="food-item">🍜</span>
+          <span class="food-item">☕</span>
+          <span class="food-item">🍰</span>
+          <span class="food-item">🌮</span>
+          <span class="food-item">🥤</span>
+          <span class="food-item">🍳</span>
+          <span class="food-item">🍿</span>
+        </div>
+
+        <div class="hero-content">
+          <div class="hero-emoji">🍔</div>
+          <h1 class="hero-title">
+            Skip the Queue,<br />
+            <span>Grab Your Food!</span>
+          </h1>
+          <p class="hero-subtitle">
+            Order ahead from your favorite campus vendors. No more long waits
+            between classes — just order, pick up, and enjoy.
+          </p>
+          <div class="hero-buttons">
+            <a href="/login" class="btn btn-primary btn-lg">
+              <i class="fas fa-shopping-bag"></i> Start Ordering
+            </a>
+            <a href="#how-it-works" class="btn btn-outline btn-lg">
+              <i class="fas fa-play-circle"></i> How It Works
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================
+             STATS COUNTER SECTION
+             ============================================ -->
+      <section class="stats-section">
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-number" id="statVendors">0+</div>
+            <div class="stat-label-text">Campus Vendors</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="statOrders">0+</div>
+            <div class="stat-label-text">Orders Completed</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="statStudents">0+</div>
+            <div class="stat-label-text">Happy Students</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="statMinutes">0 min</div>
+            <div class="stat-label-text">Avg Wait Time</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================
+             FEATURES SECTION
+             ============================================ -->
+      <section class="features-section" id="features">
+        <h2 class="section-title">Why UniFood?</h2>
+        <p class="section-subtitle">
+          Built specifically for university life — fast, simple, and designed
+          for students and campus vendors.
+        </p>
+
+        <div class="features-grid">
+          <!-- Feature 1 -->
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-bolt"></i>
+            </div>
+            <h3>Order Ahead</h3>
+            <p>
+              Place your order before class ends. Your food is ready when you
+              arrive — no waiting in line.
+            </p>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="feature-card">
+            <div
+              class="feature-icon"
+              style="background: var(--success-light); color: var(--success)"
+            >
+              <i class="fas fa-store"></i>
+            </div>
+            <h3>Multiple Vendors</h3>
+            <p>
+              Browse all campus restaurants in one place. Compare menus, prices,
+              and ratings side by side.
+            </p>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="feature-card">
+            <div
+              class="feature-icon"
+              style="background: var(--info-light); color: var(--info)"
+            >
+              <i class="fas fa-chart-pie"></i>
+            </div>
+            <h3>Budget Tracking</h3>
+            <p>
+              Set weekly or monthly budgets. Track spending with visual charts
+              and get alerts before overspending.
+            </p>
+          </div>
+
+          <!-- Feature 4 -->
+          <div class="feature-card">
+            <div
+              class="feature-icon"
+              style="background: var(--warning-light); color: var(--warning)"
+            >
+              <i class="fas fa-bell"></i>
+            </div>
+            <h3>Real-Time Updates</h3>
+            <p>
+              Get notified when your order is accepted, being prepared, and
+              ready for pickup. No guesswork.
+            </p>
+          </div>
+
+          <!-- Feature 5 -->
+          <div class="feature-card">
+            <div
+              class="feature-icon"
+              style="background: rgba(155, 89, 182, 0.1); color: #9b59b6"
+            >
+              <i class="fas fa-star"></i>
+            </div>
+            <h3>Ratings & Reviews</h3>
+            <p>
+              Rate your orders and read reviews from other students. Help the
+              best vendors shine.
+            </p>
+          </div>
+
+          <!-- Feature 6 -->
+          <div class="feature-card">
+            <div
+              class="feature-icon"
+              style="background: rgba(26, 188, 156, 0.1); color: #1abc9c"
+            >
+              <i class="fas fa-trophy"></i>
+            </div>
+            <h3>Earn Achievements</h3>
+            <p>
+              Unlock badges like "First Bite" and "Century Club" as you order.
+              Collect them all!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================
+             HOW IT WORKS SECTION
+             ============================================ -->
+      <section class="how-it-works-section" id="how-it-works">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">
+          Three simple steps to skip the queue and get your food fast.
+        </p>
+
+        <div class="steps-grid">
+          <!-- Step 1 -->
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <h3>Browse & Choose</h3>
+            <p>
+              Explore campus vendors, browse their menus, and add your favorites
+              to the cart.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <h3>Place Your Order</h3>
+            <p>
+              Choose your size, add special instructions, and place your order —
+              immediately or scheduled.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <h3>Pick Up & Enjoy</h3>
+            <p>
+              Get notified when your order is ready. Walk up, show your order
+              code, pay, and enjoy!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================
+             VENDOR CTA SECTION
+             ============================================ -->
+      <section class="vendor-cta-section">
+        <div class="vendor-cta-card">
+          <div class="cta-text">
+            <h2>Are You a Campus Vendor?</h2>
+            <p>
+              Join UniFood and reach hundreds of hungry students. Manage orders
+              digitally, reduce wait times, and grow your business.
+            </p>
+
+            <div class="cta-features">
+              <div class="cta-feature">
+                <i class="fas fa-check-circle"></i>
+                <span>Digital Order Management</span>
+              </div>
+              <div class="cta-feature">
+                <i class="fas fa-check-circle"></i>
+                <span>Revenue Analytics</span>
+              </div>
+              <div class="cta-feature">
+                <i class="fas fa-check-circle"></i>
+                <span>Menu & Inventory Control</span>
+              </div>
+              <div class="cta-feature">
+                <i class="fas fa-check-circle"></i>
+                <span>Customer Ratings</span>
+              </div>
+            </div>
+
+            <a href="/signup/vendor" class="btn btn-primary btn-lg">
+              <i class="fas fa-store"></i> Register as Vendor
+            </a>
+          </div>
+          <div class="cta-emoji">🏪</div>
+        </div>
+      </section>
+
+      <!-- ============================================
+             FINAL CTA SECTION
+             ============================================ -->
+      <section class="cta-section">
+        <h2>Ready to Skip the Queue?</h2>
+        <p>
+          Join your fellow students and start ordering smarter today. It's free
+          to sign up!
+        </p>
+        <div class="cta-buttons">
+          <a href="/signup/student" class="btn btn-primary btn-lg">
+            <i class="fas fa-user-plus"></i> Sign Up as Student
+          </a>
+          <a href="/login" class="btn btn-outline btn-lg">
+            <i class="fas fa-sign-in-alt"></i> Already have an account?
+          </a>
+        </div>
+      </section>
+
+      <!-- ============================================
+             FOOTER
+             ============================================ -->
+      <footer class="landing-footer">
+        <div class="footer-content">
+          <div class="footer-logo"><i class="fas fa-utensils"></i> UniFood</div>
+          <p style="font-size: 0.9rem; margin-bottom: 0.5rem">
+            Food for students, by students.
+          </p>
+
+          <div class="footer-links">
+            <a href="/terms">Terms of Service</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="mailto:support@unifood.edu">Contact Support</a>
+          </div>
+
+          <div class="footer-copy">
+            © <span id="footerYear">2024</span> UniFood. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+    <!-- end .landing-page -->
+
+    <!-- ============================================
+         JAVASCRIPT
+         ============================================ -->
+    <script>
+      console.log("[LANDING] Landing page script initializing...");
+
+      // ============================================================
+      // 1. THEME TOGGLE
+      // ============================================================
+      const themeToggle = document.getElementById("themeToggleLanding");
+      const html = document.documentElement;
+
+      // Load saved theme
+      function loadTheme() {
+        const saved = localStorage.getItem("unifood-theme") || "light";
+        html.setAttribute("data-theme", saved);
+        updateThemeIcon(saved);
+        console.log(`[THEME] Loaded theme: ${saved}`);
+      }
+
+      function updateThemeIcon(theme) {
+        const icon = themeToggle.querySelector("i");
+        if (theme === "dark") {
+          icon.className = "fas fa-sun";
+        } else {
+          icon.className = "fas fa-moon";
+        }
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const current = html.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        localStorage.setItem("unifood-theme", next);
+        updateThemeIcon(next);
+        console.log(`[THEME] Switched to: ${next}`);
+      });
+
+      loadTheme();
+
+      // ============================================================
+      // 2. NAVBAR SCROLL EFFECT
+      // ============================================================
+      const landingNav = document.getElementById("landingNav");
+
+      function handleNavScroll() {
+        if (window.scrollY > 50) {
+          landingNav.classList.add("scrolled");
+        } else {
+          landingNav.classList.remove("scrolled");
+        }
+      }
+
+      window.addEventListener("scroll", handleNavScroll);
+      handleNavScroll(); // Run on load
+      console.log("[LANDING] Navbar scroll listener attached");
+
+      // ============================================================
+      // 3. MOBILE MENU TOGGLE
+      // ============================================================
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const navActions = document.getElementById("navActions");
+      let menuOpen = false;
+
+      mobileMenuBtn.addEventListener("click", () => {
+        menuOpen = !menuOpen;
+        navActions.classList.toggle("show", menuOpen);
+        mobileMenuBtn.querySelector("i").className = menuOpen
+          ? "fas fa-times"
+          : "fas fa-bars";
+        console.log(`[LANDING] Mobile menu: ${menuOpen ? "opened" : "closed"}`);
+      });
+
+      // Close menu when clicking outside
+      document.addEventListener("click", (e) => {
+        if (
+          menuOpen &&
+          !mobileMenuBtn.contains(e.target) &&
+          !navActions.contains(e.target)
+        ) {
+          menuOpen = false;
+          navActions.classList.remove("show");
+          mobileMenuBtn.querySelector("i").className = "fas fa-bars";
+          console.log("[LANDING] Mobile menu closed (outside click)");
+        }
+      });
+
+      // Close menu when a link is clicked
+      navActions.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          menuOpen = false;
+          navActions.classList.remove("show");
+          mobileMenuBtn.querySelector("i").className = "fas fa-bars";
+        });
+      });
+
+      // ============================================================
+      // 4. SMOOTH SCROLL FOR ANCHOR LINKS
+      // ============================================================
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          e.preventDefault();
+          const targetId = this.getAttribute("href").substring(1);
+          const target = document.getElementById(targetId);
+          if (target) {
+            const offset = 80; // Account for fixed nav
+            const top =
+              target.getBoundingClientRect().top + window.pageYOffset - offset;
+            window.scrollTo({ top, behavior: "smooth" });
+            console.log(`[LANDING] Smooth scrolled to: #${targetId}`);
+          }
+        });
+      });
+
+      // ============================================================
+      // 5. ANIMATED COUNTER (Stats Section)
+      // ============================================================
+      function animateCounter(element, target, suffix = "", duration = 2000) {
+        let start = 0;
+        const startTime = performance.now();
+
+        function update(currentTime) {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+
+          // Ease-out cubic for smooth deceleration
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.floor(eased * target);
+
+          element.textContent = current.toLocaleString() + suffix;
+
+          if (progress < 1) {
+            requestAnimationFrame(update);
+          }
+        }
+
+        requestAnimationFrame(update);
+      }
+
+      // Intersection Observer to trigger counters when visible
+      let countersAnimated = false;
+
+      const statsObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !countersAnimated) {
+              countersAnimated = true;
+              console.log(
+                "[LANDING] Stats section visible — animating counters",
+              );
+
+              // Fetch real stats from the server
+              fetch("/api/auth/stats")
+                .then((res) => res.json())
+                .then((data) => {
+                  console.log("[LANDING] Stats data received:", data);
+                  animateCounter(
+                    document.getElementById("statVendors"),
+                    data.vendors || 5,
+                    "+",
+                  );
+                  animateCounter(
+                    document.getElementById("statOrders"),
+                    data.orders || 100,
+                    "+",
+                  );
+                  animateCounter(
+                    document.getElementById("statStudents"),
+                    data.students || 50,
+                    "+",
+                  );
+                  animateCounter(
+                    document.getElementById("statMinutes"),
+                    data.avgWait || 5,
+                    " min",
+                  );
+                })
+                .catch((err) => {
+                  console.log(
+                    "[LANDING] Stats fetch failed, using defaults:",
+                    err.message,
+                  );
+                  // Use placeholder values if API not ready
+                  animateCounter(
+                    document.getElementById("statVendors"),
+                    10,
+                    "+",
+                  );
+                  animateCounter(
+                    document.getElementById("statOrders"),
+                    500,
+                    "+",
+                  );
+                  animateCounter(
+                    document.getElementById("statStudents"),
+                    200,
+                    "+",
+                  );
+                  animateCounter(
+                    document.getElementById("statMinutes"),
+                    5,
+                    " min",
+                  );
+                });
+            }
+          });
+        },
+        { threshold: 0.3 },
+      );
+
+      const statsSection = document.querySelector(".stats-section");
+      if (statsSection) {
+        statsObserver.observe(statsSection);
+        console.log("[LANDING] Stats observer attached");
+      }
+
+      // ============================================================
+      // 6. FEATURE CARDS — Hover animation on scroll
+      // ============================================================
+      const featureCards = document.querySelectorAll(".feature-card");
+
+      const cardObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+              // Stagger the animation
+              setTimeout(() => {
+                entry.target.style.opacity = "1";
+                entry.target.style.transform = "translateY(0)";
+              }, index * 100);
+              cardObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 },
+      );
+
+      featureCards.forEach((card) => {
+        card.style.opacity = "0";
+        card.style.transform = "translateY(30px)";
+        card.style.transition = "opacity 0.6s ease, transform 0.6s ease";
+        cardObserver.observe(card);
+      });
+
+      console.log(
+        `[LANDING] ${featureCards.length} feature cards observed for animation`,
+      );
+
+      // ============================================================
+      // 7. STEP CARDS — Animate on scroll
+      // ============================================================
+      const stepCards = document.querySelectorAll(".step-card");
+
+      const stepObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+              setTimeout(() => {
+                entry.target.style.opacity = "1";
+                entry.target.style.transform = "translateY(0)";
+              }, index * 150);
+              stepObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.2 },
+      );
+
+      stepCards.forEach((card) => {
+        card.style.opacity = "0";
+        card.style.transform = "translateY(20px)";
+        card.style.transition = "opacity 0.5s ease, transform 0.5s ease";
+        stepObserver.observe(card);
+      });
+
+      console.log(
+        `[LANDING] ${stepCards.length} step cards observed for animation`,
+      );
+
+      // ============================================================
+      // 8. FOOTER YEAR
+      // ============================================================
+      document.getElementById("footerYear").textContent =
+        new Date().getFullYear();
+
+      // ============================================================
+      // 9. CHECK IF USER IS ALREADY LOGGED IN
+      // ============================================================
+      async function checkLoginStatus() {
+        try {
+          const response = await fetch("/api/auth/check");
+          const data = await response.json();
+
+          if (data.authenticated) {
+            console.log(
+              `[LANDING] User already logged in as: ${data.user.role}`,
+            );
+
+            // Update nav buttons for logged-in user
+            const navActions = document.getElementById("navActions");
+            const dashboardUrl = `/dashboard/${data.user.role}`;
+            const displayName = data.user.firstName || data.user.email;
+
+            navActions.innerHTML = `
+                        <button class="theme-toggle-landing" id="themeToggleLanding2" title="Toggle theme" aria-label="Toggle theme">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <a href="${dashboardUrl}" class="btn btn-primary">
+                            <i class="fas fa-th-large"></i> Dashboard
+                        </a>
+                        <span style="color: rgba(255,255,255,0.7); font-size: 0.85rem; padding: 0 0.5rem;">
+                            Hi, ${displayName}!
+                        </span>
+                    `;
+
+            // Re-attach theme toggle to new button
+            const newToggle = document.getElementById("themeToggleLanding2");
+            if (newToggle) {
+              const currentTheme = html.getAttribute("data-theme");
+              newToggle.querySelector("i").className =
+                currentTheme === "dark" ? "fas fa-sun" : "fas fa-moon";
+
+              newToggle.addEventListener("click", () => {
+                const current = html.getAttribute("data-theme");
+                const next = current === "dark" ? "light" : "dark";
+                html.setAttribute("data-theme", next);
+                localStorage.setItem("unifood-theme", next);
+                newToggle.querySelector("i").className =
+                  next === "dark" ? "fas fa-sun" : "fas fa-moon";
+                console.log(`[THEME] Switched to: ${next}`);
+              });
+            }
+          } else {
+            console.log("[LANDING] No active session");
+          }
+        } catch (err) {
+          console.log(
+            "[LANDING] Auth check failed (server might not be ready):",
+            err.message,
+          );
+        }
+      }
+
+      checkLoginStatus();
+
+      // ============================================================
+      // 10. CONSOLE WELCOME MESSAGE
+      // ============================================================
+      console.log(
+        "%c🍔 UniFood",
+        "font-size: 24px; font-weight: bold; color: #e74c3c;",
+      );
+      console.log(
+        "%cFood for students, by students.",
+        "font-size: 14px; color: #636e72;",
+      );
+      console.log(
+        "%cLanding page loaded successfully!",
+        "font-size: 12px; color: #27ae60;",
+      );
+      console.log("[LANDING] ✓ All landing page scripts initialized");
+    </script>
+  </body>
+</html>

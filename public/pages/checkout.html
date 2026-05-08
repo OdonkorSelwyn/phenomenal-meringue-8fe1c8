@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniFood — Checkout</title>
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/css/main.css" />
+
+    <style>
+      body {
+        font-family: "Inter", var(--font-family);
+      }
+
+      /* Checkout header */
+      .checkout-top-bar {
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-light);
+        padding: 0.75rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .checkout-top-bar .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--primary);
+        text-decoration: none;
+      }
+
+      .checkout-top-bar .logo:hover {
+        text-decoration: none;
+      }
+
+      .checkout-top-bar .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      /* Checkout steps indicator */
+      .checkout-steps {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .checkout-step {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-tertiary);
+        padding: 0.4rem 0.8rem;
+        border-radius: var(--radius-xl);
+        transition: all var(--transition-fast);
+      }
+
+      .checkout-step.active {
+        color: var(--primary);
+        background: var(--primary-light);
+      }
+
+      .checkout-step.done {
+        color: var(--success);
+      }
+
+      .checkout-step-divider {
+        width: 30px;
+        height: 2px;
+        background: var(--border-color);
+      }
+
+      /* Order items list */
+      .checkout-items-list {
+        margin-bottom: 1rem;
+      }
+
+      .checkout-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      .checkout-item:last-child {
+        border-bottom: none;
+      }
+
+      .checkout-item-image {
+        width: 50px;
+        height: 50px;
+        border-radius: var(--radius-md);
+        background: var(--bg-tertiary);
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: var(--text-tertiary);
+      }
+
+      .checkout-item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .checkout-item-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .checkout-item-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .checkout-item-size {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+      }
+
+      .checkout-item-instructions {
+        font-size: 0.72rem;
+        color: var(--info);
+        font-style: italic;
+      }
+
+      .checkout-item-qty {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .checkout-item-price {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--primary);
+        white-space: nowrap;
+        min-width: 70px;
+        text-align: right;
+      }
+
+      /* Order summary totals */
+      .order-summary-totals {
+        border-top: 2px solid var(--border-color);
+        padding-top: 0.75rem;
+        margin-top: 0.5rem;
+      }
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.4rem 0;
+        font-size: 0.9rem;
+      }
+
+      .summary-row.total {
+        font-size: 1.15rem;
+        font-weight: 800;
+        padding-top: 0.75rem;
+        margin-top: 0.5rem;
+        border-top: 2px solid var(--border-color);
+      }
+
+      .summary-row.total .amount {
+        color: var(--primary);
+        font-size: 1.3rem;
+      }
+
+      /* Budget impact section */
+      .budget-impact-card {
+        background: var(--bg-card);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-light);
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .budget-impact-card h4 {
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .budget-impact-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.35rem 0;
+        font-size: 0.88rem;
+      }
+
+      .budget-impact-row .label {
+        color: var(--text-secondary);
+      }
+
+      .budget-impact-row .value {
+        font-weight: 700;
+      }
+
+      .budget-impact-row .value.danger {
+        color: var(--danger);
+      }
+
+      .budget-impact-row .value.success {
+        color: var(--success);
+      }
+
+      .budget-impact-row .value.warning {
+        color: var(--warning);
+      }
+
+      .budget-warning-banner {
+        display: none;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md);
+        margin-top: 0.75rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .budget-warning-banner.show {
+        display: flex;
+      }
+
+      .budget-warning-banner.warning {
+        background: var(--warning-light);
+        color: var(--warning);
+        border: 1px solid rgba(243, 156, 18, 0.2);
+      }
+
+      .budget-warning-banner.danger {
+        background: var(--danger-light);
+        color: var(--danger);
+        border: 1px solid rgba(231, 76, 60, 0.2);
+      }
+
+      /* Order type selector */
+      .order-type-selector {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .order-type-option {
+        padding: 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-md);
+        text-align: center;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+      }
+
+      .order-type-option:hover {
+        border-color: var(--primary);
+      }
+
+      .order-type-option.selected {
+        border-color: var(--primary);
+        background: var(--primary-light);
+      }
+
+      .order-type-option i {
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-bottom: 0.4rem;
+        display: block;
+      }
+
+      .order-type-option .type-name {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .order-type-option .type-desc {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-top: 0.2rem;
+      }
+
+      /* Pickup time selector */
+      .pickup-time-section {
+        display: none;
+        margin-bottom: 1rem;
+      }
+
+      .pickup-time-section.show {
+        display: block;
+        animation: fadeIn 0.3s ease;
+      }
+
+      /* Pay at pickup badge */
+      .payment-method-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        background: var(--success-light);
+        border: 1px solid rgba(39, 174, 96, 0.2);
+        margin-bottom: 1rem;
+      }
+
+      .payment-method-badge i {
+        font-size: 1.5rem;
+        color: var(--success);
+      }
+
+      .payment-method-badge .badge-text h4 {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--success);
+        margin-bottom: 0.1rem;
+      }
+
+      .payment-method-badge .badge-text p {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+      }
+
+      /* Place order button */
+      .place-order-btn {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+        font-weight: 800;
+        border-radius: var(--radius-md);
+        background: var(--primary);
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        position: relative;
+      }
+
+      .place-order-btn:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+      }
+
+      .place-order-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .place-order-btn.loading .btn-text {
+        visibility: hidden;
+      }
+
+      .place-order-btn.loading::after {
+        content: "";
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+      }
+
+      /* Chart toggle */
+      .chart-toggle {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        cursor: pointer;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--primary);
+      }
+
+      .chart-toggle:hover {
+        text-decoration: underline;
+      }
+
+      /* Success overlay */
+      .order-success-overlay {
+        position: fixed;
+        inset: 0;
+        background: var(--bg-overlay);
+        z-index: 500;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      .order-success-overlay.show {
+        display: flex;
+      }
+
+      .order-success-card {
+        background: var(--bg-card);
+        border-radius: var(--radius-xl);
+        padding: 2.5rem;
+        text-align: center;
+        max-width: 420px;
+        width: 100%;
+        box-shadow: var(--shadow-xl);
+        animation: bounceIn 0.5s ease;
+      }
+
+      .order-success-card .success-emoji {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+      }
+
+      .order-success-card h2 {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+        color: var(--success);
+      }
+
+      .order-success-card .order-code-display {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--primary);
+        font-family: var(--font-mono);
+        background: var(--bg-tertiary);
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--radius-md);
+        display: inline-block;
+        margin: 1rem 0;
+        letter-spacing: 2px;
+      }
+
+      .order-success-card p {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+      }
+
+      .order-success-card .success-actions {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      /* Responsive checkout grid */
+      @media (max-width: 480px) {
+        .order-type-selector {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="checkout-page">
+      <!-- Top Bar -->
+      <header class="checkout-top-bar">
+        <a href="/dashboard/student" class="logo">
+          <i class="fas fa-utensils"></i>
+          UniFood
+        </a>
+        <div class="header-actions">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            title="Toggle theme"
+            aria-label="Toggle theme"
+          >
+            <i class="fas fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div
+        class="checkout-container"
+        style="max-width: 1100px; margin: 0 auto; padding: 1.5rem"
+      >
+        <!-- Back & Title -->
+        <div
+          class="checkout-header"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+          "
+        >
+          <button
+            class="btn btn-ghost"
+            id="backBtn"
+            title="Back to Dashboard"
+            style="padding: 0.5rem"
+          >
+            <i class="fas fa-arrow-left" style="font-size: 1.1rem"></i>
+          </button>
+          <h1 style="font-size: 1.5rem; font-weight: 800">Checkout</h1>
+        </div>
+
+        <!-- Steps Indicator -->
+        <div class="checkout-steps">
+          <div class="checkout-step done">
+            <i class="fas fa-check-circle"></i> Cart
+          </div>
+          <div class="checkout-step-divider"></div>
+          <div class="checkout-step active">
+            <i class="fas fa-receipt"></i> Review & Order
+          </div>
+          <div class="checkout-step-divider"></div>
+          <div class="checkout-step">
+            <i class="fas fa-flag-checkered"></i> Pickup
+          </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div
+          class="checkout-grid"
+          style="
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 1.5rem;
+            align-items: start;
+          "
+        >
+          <!-- Left Column: Order Details -->
+          <div>
+            <!-- Vendor Info -->
+            <div class="card" style="margin-bottom: 1.5rem">
+              <div class="card-header">
+                <h3>
+                  <i class="fas fa-store"></i>
+                  <span id="checkoutVendorName">Vendor</span>
+                </h3>
+                <span class="badge badge-success" id="checkoutVendorStatus"
+                  >Open</span
+                >
+              </div>
+              <div class="card-body">
+                <!-- Order Items -->
+                <div class="checkout-items-list" id="checkoutItemsList">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Order Type -->
+            <div class="card" style="margin-bottom: 1.5rem">
+              <div class="card-header">
+                <h3><i class="fas fa-clock"></i> Order Type</h3>
+              </div>
+              <div class="card-body">
+                <div class="order-type-selector">
+                  <div
+                    class="order-type-option selected"
+                    data-type="immediate"
+                    id="typeImmediate"
+                  >
+                    <i class="fas fa-bolt"></i>
+                    <div class="type-name">Immediate</div>
+                    <div class="type-desc">Prepare now, pick up ASAP</div>
+                  </div>
+                  <div
+                    class="order-type-option"
+                    data-type="preorder"
+                    id="typePreorder"
+                  >
+                    <i class="fas fa-calendar-alt"></i>
+                    <div class="type-name">Pre-Order</div>
+                    <div class="type-desc">Schedule for later pickup</div>
+                  </div>
+                </div>
+
+                <!-- Pickup Time (shown for pre-order) -->
+                <div class="pickup-time-section" id="pickupTimeSection">
+                  <div class="form-group">
+                    <label class="form-label" for="pickupTime"
+                      >Pickup Time <span class="required">*</span></label
+                    >
+                    <input type="time" class="form-input" id="pickupTime" />
+                    <span class="form-hint"
+                      >Must be at least 15 minutes from now</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Special Instructions -->
+            <div class="card" style="margin-bottom: 1.5rem">
+              <div class="card-header">
+                <h3>
+                  <i class="fas fa-comment-dots"></i> Special Instructions
+                </h3>
+              </div>
+              <div class="card-body">
+                <textarea
+                  class="form-textarea"
+                  id="checkoutInstructions"
+                  rows="3"
+                  placeholder='Any special requests for the entire order? (e.g., "All items should be packed separately")'
+                  style="min-height: 80px"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Budget Impact (if budget is set) -->
+            <div
+              class="budget-impact-card"
+              id="budgetImpactSection"
+              style="display: none"
+            >
+              <h4><i class="fas fa-chart-pie"></i> Budget Impact</h4>
+
+              <div class="budget-impact-row">
+                <span class="label">Current Budget</span>
+                <span class="value" id="impactBudgetAmount">GH₵0.00</span>
+              </div>
+              <div class="budget-impact-row">
+                <span class="label">Already Spent</span>
+                <span class="value" id="impactAlreadySpent">GH₵0.00</span>
+              </div>
+              <div class="budget-impact-row">
+                <span class="label">This Order</span>
+                <span
+                  class="value"
+                  style="color: var(--primary)"
+                  id="impactThisOrder"
+                  >GH₵0.00</span
+                >
+              </div>
+              <div
+                class="budget-impact-row"
+                style="
+                  border-top: 1px solid var(--border-light);
+                  padding-top: 0.5rem;
+                  margin-top: 0.25rem;
+                "
+              >
+                <span class="label"><strong>After This Order</strong></span>
+                <span class="value" id="impactRemaining">GH₵0.00</span>
+              </div>
+
+              <!-- Progress bar -->
+              <div style="margin-top: 0.75rem">
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    font-size: 0.75rem;
+                    color: var(--text-secondary);
+                    margin-bottom: 0.25rem;
+                  "
+                >
+                  <span id="impactProgressLabel">0% used</span>
+                  <span id="impactProgressAfter">→ 0% after order</span>
+                </div>
+                <div class="progress-bar-container">
+                  <div
+                    class="progress-bar-fill"
+                    id="impactProgressBar"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Warning banner -->
+              <div class="budget-warning-banner" id="budgetWarningBanner">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="budgetWarningText">Warning message</span>
+              </div>
+
+              <!-- Chart toggle -->
+              <div
+                class="chart-toggle"
+                id="chartToggle"
+                style="margin-top: 1rem"
+              >
+                <i class="fas fa-chart-bar"></i>
+                <span>Show spending chart</span>
+              </div>
+
+              <div
+                id="budgetChartContainer"
+                style="display: none; margin-top: 0.75rem"
+              >
+                <div class="chart-container" style="max-height: 200px">
+                  <canvas id="checkoutBudgetChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Order Summary -->
+          <div style="position: sticky; top: 80px">
+            <!-- Payment Method -->
+            <div class="payment-method-badge">
+              <i class="fas fa-hand-holding-usd"></i>
+              <div class="badge-text">
+                <h4>Pay at Pickup</h4>
+                <p>Pay when you collect your order from the vendor</p>
+              </div>
+            </div>
+
+            <!-- Summary Card -->
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+              </div>
+              <div class="card-body">
+                <div id="summaryItemsList">
+                  <!-- Populated by JS -->
+                </div>
+                <div class="order-summary-totals">
+                  <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="summarySubtotal">GH₵0.00</span>
+                  </div>
+                  <div class="summary-row">
+                    <span>Platform Fee</span>
+                    <span style="color: var(--success)">Free</span>
+                  </div>
+                  <div class="summary-row total">
+                    <span>Total</span>
+                    <span class="amount" id="summaryTotal">GH₵0.00</span>
+                  </div>
+                </div>
+
+                <div
+                  style="
+                    margin-top: 0.75rem;
+                    font-size: 0.78rem;
+                    color: var(--text-secondary);
+                    display: flex;
+                    align-items: center;
+                    gap: 0.4rem;
+                  "
+                >
+                  <i class="fas fa-info-circle"></i>
+                  <span
+                    >Total items: <strong id="summaryItemCount">0</strong></span
+                  >
+                </div>
+              </div>
+              <div class="card-footer" style="padding: 1rem 1.5rem">
+                <button class="place-order-btn" id="placeOrderBtn">
+                  <span class="btn-text">
+                    <i class="fas fa-check-circle"></i> Place Order
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Success Overlay -->
+      <div class="order-success-overlay" id="orderSuccessOverlay">
+        <div class="order-success-card">
+          <div class="success-emoji">🎉</div>
+          <h2>Order Placed!</h2>
+          <p>
+            Your order has been sent to the vendor. You'll be notified when it's
+            ready for pickup.
+          </p>
+          <div class="order-code-display" id="successOrderCode">UF-XXXXXX</div>
+          <p>Show this code when picking up your order.</p>
+          <div class="success-actions">
+            <a href="/dashboard/student" class="btn btn-primary">
+              <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <button class="btn btn-outline" id="viewOrderBtn">
+              <i class="fas fa-receipt"></i> View Order
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- end .checkout-page -->
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!--     JAVASCRIPT   -->
+    <script>
+      console.log("[CHECKOUT] Page initializing...");
+
+      // GLOBAL STATE
+
+      let checkoutState = {
+        vendorId: null,
+        vendorName: "",
+        items: [],
+        orderType: "immediate",
+        totalAmount: 0,
+        budget: null,
+        budgetSpent: 0,
+        chartInstance: null,
+      };
+
+      // HELPERS
+
+      function formatCurrency(amount) {
+        return `GH₵${parseFloat(amount || 0).toFixed(2)}`;
+      }
+
+      function escapeHtml(text) {
+        if (!text) return "";
+        const map = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        };
+        return text.replace(/[&<>"']/g, (m) => map[m]);
+      }
+
+      function showToast(type, title, message, duration = 4000) {
+        const container = document.getElementById("toastContainer");
+        const icons = {
+          success: "fas fa-check-circle",
+          error: "fas fa-exclamation-circle",
+          warning: "fas fa-exclamation-triangle",
+          info: "fas fa-info-circle",
+        };
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+                <i class="${icons[type] || icons.info} toast-icon"></i>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" aria-label="Close"><i class="fas fa-times"></i></button>
+                <div class="toast-progress"></div>
+            `;
+        container.appendChild(toast);
+        console.log(`[TOAST] ${type}: ${title}`);
+        toast.querySelector(".toast-close").addEventListener("click", () => {
+          toast.style.animation = "fadeIn 0.3s ease reverse";
+          setTimeout(() => toast.remove(), 300);
+        });
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.style.animation = "fadeIn 0.3s ease reverse";
+            setTimeout(() => toast.remove(), 300);
+          }
+        }, duration);
+      }
+
+      // THEME TOGGLE
+
+      const themeToggle = document.getElementById("themeToggle");
+      const html = document.documentElement;
+      const savedTheme = localStorage.getItem("unifood-theme") || "light";
+      html.setAttribute("data-theme", savedTheme);
+      themeToggle.querySelector("i").className =
+        savedTheme === "dark" ? "fas fa-sun" : "fas fa-moon";
+
+      themeToggle.addEventListener("click", () => {
+        const current = html.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        localStorage.setItem("unifood-theme", next);
+        themeToggle.querySelector("i").className =
+          next === "dark" ? "fas fa-sun" : "fas fa-moon";
+      });
+
+      // BACK BUTTON
+
+      document.getElementById("backBtn").addEventListener("click", () => {
+        window.location.href = "/dashboard/student";
+      });
+
+      // LOAD CART DATA
+
+      function loadCheckoutData() {
+        console.log("[CHECKOUT] Loading cart data...");
+
+        // Get active vendor from sessionStorage
+        const activeVendorId = sessionStorage.getItem(
+          "unifood-checkout-vendor",
+        );
+        if (!activeVendorId) {
+          console.log("[CHECKOUT] No vendor selected for checkout");
+          showToast(
+            "warning",
+            "No Items",
+            "Your cart is empty. Redirecting...",
+          );
+          setTimeout(() => (window.location.href = "/dashboard/student"), 1500);
+          return false;
+        }
+
+        // Get cart from localStorage
+        const cartData = localStorage.getItem("unifood-cart");
+        if (!cartData) {
+          console.log("[CHECKOUT] No cart data found");
+          showToast(
+            "warning",
+            "Empty Cart",
+            "No items in cart. Redirecting...",
+          );
+          setTimeout(() => (window.location.href = "/dashboard/student"), 1500);
+          return false;
+        }
+
+        const carts = JSON.parse(cartData);
+        const vendorCart = carts[activeVendorId];
+
+        if (!vendorCart || !vendorCart.items || vendorCart.items.length === 0) {
+          console.log("[CHECKOUT] No items for selected vendor");
+          showToast(
+            "warning",
+            "Empty Cart",
+            "No items for this vendor. Redirecting...",
+          );
+          setTimeout(() => (window.location.href = "/dashboard/student"), 1500);
+          return false;
+        }
+
+        checkoutState.vendorId = parseInt(activeVendorId);
+        checkoutState.vendorName = vendorCart.vendorName;
+        checkoutState.items = vendorCart.items;
+        checkoutState.totalAmount = vendorCart.items.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0,
+        );
+
+        console.log(
+          `[CHECKOUT] Vendor: ${vendorCart.vendorName}, Items: ${vendorCart.items.length}, Total: ${formatCurrency(checkoutState.totalAmount)}`,
+        );
+        return true;
+      }
+
+      // RENDER CHECKOUT UI
+
+      function renderCheckout() {
+        // Vendor name
+        document.getElementById("checkoutVendorName").textContent =
+          checkoutState.vendorName;
+
+        // Items list (left column)
+        const itemsList = document.getElementById("checkoutItemsList");
+        itemsList.innerHTML = checkoutState.items
+          .map(
+            (item) => `
+                <div class="checkout-item">
+                    <div class="checkout-item-image">
+                        ${
+                          item.image
+                            ? `<img src="${item.image}" alt="${escapeHtml(item.name)}">`
+                            : `<i class="fas fa-utensils"></i>`
+                        }
+                    </div>
+                    <div class="checkout-item-info">
+                        <div class="checkout-item-name">${escapeHtml(item.name)}</div>
+                        <div class="checkout-item-size">${escapeHtml(item.sizeName)} · ${formatCurrency(item.price)} each</div>
+                        ${item.specialInstructions ? `<div class="checkout-item-instructions">"${escapeHtml(item.specialInstructions)}"</div>` : ""}
+                    </div>
+                    <div class="checkout-item-qty">x${item.quantity}</div>
+                    <div class="checkout-item-price">${formatCurrency(item.price * item.quantity)}</div>
+                </div>
+            `,
+          )
+          .join("");
+
+        // Summary list (right column)
+        const summaryList = document.getElementById("summaryItemsList");
+        summaryList.innerHTML = checkoutState.items
+          .map(
+            (item) => `
+                <div style="display: flex; justify-content: space-between; padding: 0.3rem 0; font-size: 0.85rem;">
+                    <span style="color: var(--text-secondary);">${item.quantity}x ${escapeHtml(item.name)} <span style="font-size: 0.75rem;">(${escapeHtml(item.sizeName)})</span></span>
+                    <span style="font-weight: 600;">${formatCurrency(item.price * item.quantity)}</span>
+                </div>
+            `,
+          )
+          .join("");
+
+        // Totals
+        document.getElementById("summarySubtotal").textContent = formatCurrency(
+          checkoutState.totalAmount,
+        );
+        document.getElementById("summaryTotal").textContent = formatCurrency(
+          checkoutState.totalAmount,
+        );
+
+        const totalItems = checkoutState.items.reduce(
+          (sum, i) => sum + i.quantity,
+          0,
+        );
+        document.getElementById("summaryItemCount").textContent = totalItems;
+
+        console.log("[CHECKOUT] UI rendered");
+      }
+
+      // ORDER TYPE SELECTION
+
+      function initOrderType() {
+        const immediateBtn = document.getElementById("typeImmediate");
+        const preorderBtn = document.getElementById("typePreorder");
+        const pickupSection = document.getElementById("pickupTimeSection");
+
+        immediateBtn.addEventListener("click", () => {
+          immediateBtn.classList.add("selected");
+          preorderBtn.classList.remove("selected");
+          pickupSection.classList.remove("show");
+          checkoutState.orderType = "immediate";
+          console.log("[CHECKOUT] Order type: immediate");
+        });
+
+        preorderBtn.addEventListener("click", () => {
+          preorderBtn.classList.add("selected");
+          immediateBtn.classList.remove("selected");
+          pickupSection.classList.add("show");
+          checkoutState.orderType = "preorder";
+          console.log("[CHECKOUT] Order type: preorder");
+
+          // Set minimum time (15 min from now)
+          const now = new Date();
+          now.setMinutes(now.getMinutes() + 15);
+          const minTime = now.toTimeString().slice(0, 5);
+          document.getElementById("pickupTime").min = minTime;
+          document.getElementById("pickupTime").value = minTime;
+        });
+
+        console.log("[CHECKOUT] ✓ Order type selector initialized");
+      }
+
+      // BUDGET IMPACT
+
+      async function loadBudgetImpact() {
+        console.log("[CHECKOUT] Loading budget impact...");
+
+        try {
+          const response = await fetch("/api/student/budget");
+          const data = await response.json();
+
+          if (!data.budget) {
+            console.log("[CHECKOUT] No budget set — hiding impact section");
+            document.getElementById("budgetImpactSection").style.display =
+              "none";
+            return;
+          }
+
+          checkoutState.budget = data.budget;
+          checkoutState.budgetSpent = data.stats ? data.stats.totalSpent : 0;
+
+          const budget = data.budget;
+          const spent = checkoutState.budgetSpent;
+          const orderAmount = checkoutState.totalAmount;
+          const afterOrder = spent + orderAmount;
+          const remaining = budget.amount - afterOrder;
+          const currentPercent =
+            budget.amount > 0 ? (spent / budget.amount) * 100 : 0;
+          const afterPercent =
+            budget.amount > 0 ? (afterOrder / budget.amount) * 100 : 0;
+
+          // Show section
+          document.getElementById("budgetImpactSection").style.display =
+            "block";
+
+          // Fill values
+          document.getElementById("impactBudgetAmount").textContent =
+            formatCurrency(budget.amount);
+          document.getElementById("impactAlreadySpent").textContent =
+            formatCurrency(spent);
+          document.getElementById("impactThisOrder").textContent =
+            formatCurrency(orderAmount);
+
+          const remainingEl = document.getElementById("impactRemaining");
+          remainingEl.textContent = formatCurrency(remaining);
+          if (remaining < 0) {
+            remainingEl.className = "value danger";
+            remainingEl.textContent = `-${formatCurrency(Math.abs(remaining))}`;
+          } else if (afterPercent >= budget.alert_threshold) {
+            remainingEl.className = "value warning";
+          } else {
+            remainingEl.className = "value success";
+          }
+
+          // Progress bar
+          document.getElementById("impactProgressLabel").textContent =
+            `${Math.round(currentPercent)}% used`;
+          document.getElementById("impactProgressAfter").textContent =
+            `→ ${Math.round(Math.min(100, afterPercent))}% after order`;
+
+          const progressBar = document.getElementById("impactProgressBar");
+          progressBar.style.width = `${Math.min(100, afterPercent)}%`;
+          progressBar.className = "progress-bar-fill";
+          if (afterPercent >= 100) progressBar.classList.add("danger");
+          else if (afterPercent >= budget.alert_threshold)
+            progressBar.classList.add("warning");
+          else progressBar.classList.add("success");
+
+          // Warning banner
+          const banner = document.getElementById("budgetWarningBanner");
+          const bannerText = document.getElementById("budgetWarningText");
+
+          if (afterPercent > 100) {
+            banner.className = "budget-warning-banner danger show";
+            bannerText.textContent = `This order will exceed your ${budget.period} budget by ${formatCurrency(Math.abs(remaining))}.`;
+          } else if (afterPercent >= budget.alert_threshold) {
+            banner.className = "budget-warning-banner warning show";
+            bannerText.textContent = `After this order, you'll have used ${Math.round(afterPercent)}% of your ${budget.period} budget.`;
+          } else {
+            banner.className = "budget-warning-banner";
+          }
+
+          console.log(
+            `[CHECKOUT] Budget impact: ${Math.round(currentPercent)}% → ${Math.round(afterPercent)}%`,
+          );
+        } catch (err) {
+          console.log("[CHECKOUT] Budget load failed:", err.message);
+          document.getElementById("budgetImpactSection").style.display = "none";
+        }
+      }
+
+      // Budget chart toggle
+      function initBudgetChart() {
+        const toggle = document.getElementById("chartToggle");
+        const container = document.getElementById("budgetChartContainer");
+        let chartVisible = false;
+
+        toggle.addEventListener("click", () => {
+          chartVisible = !chartVisible;
+          container.style.display = chartVisible ? "block" : "none";
+          toggle.querySelector("span").textContent = chartVisible
+            ? "Hide spending chart"
+            : "Show spending chart";
+
+          if (chartVisible && !checkoutState.chartInstance) {
+            renderBudgetChart();
+          }
+        });
+      }
+
+      function renderBudgetChart() {
+        if (!checkoutState.budget) return;
+
+        const ctx = document.getElementById("checkoutBudgetChart");
+        if (!ctx) return;
+
+        const budget = checkoutState.budget;
+        const spent = checkoutState.budgetSpent;
+        const orderAmount = checkoutState.totalAmount;
+        const remaining = Math.max(0, budget.amount - spent - orderAmount);
+
+        checkoutState.chartInstance = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: ["Already Spent", "This Order", "Remaining"],
+            datasets: [
+              {
+                data: [spent, orderAmount, remaining],
+                backgroundColor: ["#e67e22", "#e74c3c", "#27ae60"],
+                borderWidth: 2,
+                borderColor:
+                  getComputedStyle(document.documentElement)
+                    .getPropertyValue("--bg-card")
+                    .trim() || "#fff",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  padding: 12,
+                  usePointStyle: true,
+                  pointStyleWidth: 10,
+                  font: { size: 11 },
+                  color: getComputedStyle(document.documentElement)
+                    .getPropertyValue("--text-secondary")
+                    .trim(),
+                },
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    return `${context.label}: GH₵${context.raw.toFixed(2)}`;
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        console.log("[CHECKOUT] Budget chart rendered");
+      }
+
+      // PLACE ORDER
+
+      function initPlaceOrder() {
+        const btn = document.getElementById("placeOrderBtn");
+
+        btn.addEventListener("click", async () => {
+          console.log("[CHECKOUT] ── Place Order ──");
+
+          // Validate pre-order time
+          if (checkoutState.orderType === "preorder") {
+            const pickupTime = document.getElementById("pickupTime").value;
+            if (!pickupTime) {
+              showToast(
+                "warning",
+                "Pickup Time Required",
+                "Please select a pickup time for your pre-order.",
+              );
+              return;
+            }
+          }
+
+          btn.classList.add("loading");
+          btn.disabled = true;
+
+          try {
+            // Build order items
+            const orderItems = checkoutState.items.map((item) => ({
+              item_id: item.itemId,
+              size_id: item.sizeId,
+              quantity: item.quantity,
+              special_instructions: item.specialInstructions || null,
+            }));
+
+            const pickupTime =
+              checkoutState.orderType === "preorder"
+                ? document.getElementById("pickupTime").value
+                : null;
+
+            const instructions = document
+              .getElementById("checkoutInstructions")
+              .value.trim();
+
+            const body = {
+              vendor_id: checkoutState.vendorId,
+              items: orderItems,
+              order_type: checkoutState.orderType,
+              pickup_time: pickupTime,
+              special_instructions: instructions || null,
+            };
+
+            console.log("[CHECKOUT] Order payload:", body);
+
+            const response = await fetch("/api/student/orders", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            });
+
+            const data = await response.json();
+            console.log("[CHECKOUT] Order response:", data);
+
+            if (response.ok && data.success) {
+              //  SUCCESS
+              console.log(
+                `[CHECKOUT] ✓ Order placed: ${data.order.order_code}`,
+              );
+
+              // Remove this vendor's cart
+              const cartData = localStorage.getItem("unifood-cart");
+              if (cartData) {
+                const carts = JSON.parse(cartData);
+                delete carts[checkoutState.vendorId];
+                localStorage.setItem("unifood-cart", JSON.stringify(carts));
+                console.log("[CHECKOUT] Cart cleared for vendor");
+              }
+
+              // Clear checkout vendor
+              sessionStorage.removeItem("unifood-checkout-vendor");
+
+              // Show success overlay
+              document.getElementById("successOrderCode").textContent =
+                data.order.order_code;
+              document
+                .getElementById("orderSuccessOverlay")
+                .classList.add("show");
+
+              // View order button
+              document
+                .getElementById("viewOrderBtn")
+                .addEventListener("click", () => {
+                  sessionStorage.setItem("unifood-goto-section", "my-orders");
+                  window.location.href = "/dashboard/student";
+                });
+            } else {
+              //  ERROR
+              showToast(
+                "error",
+                "Order Failed",
+                data.error || "Could not place order.",
+              );
+              btn.classList.remove("loading");
+              btn.disabled = false;
+            }
+          } catch (err) {
+            console.error("[CHECKOUT] Place order error:", err);
+            showToast(
+              "error",
+              "Connection Error",
+              "Could not connect to server. Please try again.",
+            );
+            btn.classList.remove("loading");
+            btn.disabled = false;
+          }
+        });
+
+        console.log("[CHECKOUT] ✓ Place order handler initialized");
+      }
+
+      // AUTH CHECK
+
+      async function checkAuth() {
+        try {
+          const response = await fetch("/api/auth/check");
+          const data = await response.json();
+          if (!data.authenticated || data.user.role !== "student") {
+            window.location.href = "/login";
+            return false;
+          }
+          return true;
+        } catch (err) {
+          window.location.href = "/login";
+          return false;
+        }
+      }
+
+      // INITIALIZE
+
+      async function init() {
+        const isAuth = await checkAuth();
+        if (!isAuth) return;
+
+        const hasData = loadCheckoutData();
+        if (!hasData) return;
+
+        renderCheckout();
+        initOrderType();
+        initPlaceOrder();
+        initBudgetChart();
+        await loadBudgetImpact();
+
+        console.log("[CHECKOUT] ✓ Page fully initialized");
+      }
+
+      init();
+    </script>
+  </body>
+</html>

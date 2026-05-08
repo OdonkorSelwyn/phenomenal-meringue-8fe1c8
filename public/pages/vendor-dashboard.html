@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vendor Dashboard — UniFood</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <!-- ============================================================= -->
+    <!-- TOAST CONTAINER                                                -->
+    <!-- ============================================================= -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================= -->
+    <!-- SIDEBAR OVERLAY (Mobile)                                       -->
+    <!-- ============================================================= -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ============================================================= -->
+    <!-- DASHBOARD LAYOUT                                               -->
+    <!-- ============================================================= -->
+    <div class="dashboard-layout">
+      <!-- =========================================================== -->
+      <!-- SIDEBAR                                                      -->
+      <!-- =========================================================== -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Profile -->
+        <div class="sidebar-profile">
+          <div class="profile-avatar" id="sidebarAvatar">
+            <span id="sidebarAvatarLetter">V</span>
+          </div>
+          <div class="profile-name" id="sidebarName">Vendor</div>
+          <div class="profile-role">Vendor</div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav">
+          <a class="nav-item active" data-section="orders" id="navOrders">
+            <i class="fas fa-list-alt"></i> My Orders
+          </a>
+          <a class="nav-item" data-section="menu" id="navMenu">
+            <i class="fas fa-utensils"></i> Menu Management
+          </a>
+          <a class="nav-item" data-section="analytics" id="navAnalytics">
+            <i class="fas fa-chart-pie"></i> Analytics
+          </a>
+          <div class="nav-divider"></div>
+          <a class="nav-item" data-section="settings" id="navSettings">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+          <a class="nav-item" id="sidebarLogout">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </a>
+        </div>
+      </aside>
+
+      <!-- =========================================================== -->
+      <!-- MAIN CONTENT                                                 -->
+      <!-- =========================================================== -->
+      <main class="main-content" id="mainContent">
+        <!-- Top Header -->
+        <header class="top-header">
+          <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle">
+              <i class="fas fa-bars"></i>
+            </button>
+            <span class="page-title" id="pageTitle">My Orders</span>
+          </div>
+          <div class="header-right">
+            <!-- Store Toggle -->
+            <button
+              class="btn btn-sm"
+              id="storeToggleBtn"
+              title="Toggle store open/closed"
+            >
+              <i class="fas fa-store"></i>
+              <span id="storeToggleText">Open</span>
+            </button>
+
+            <!-- Theme Toggle -->
+            <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+              <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+
+            <!-- Notifications -->
+            <div style="position: relative">
+              <button class="notification-bell" id="notifBell">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge hidden" id="notifBadge">0</span>
+              </button>
+              <div class="notification-dropdown" id="notifDropdown">
+                <div class="dropdown-header">
+                  <h4>Notifications</h4>
+                  <button class="btn btn-ghost btn-sm" id="markAllRead">
+                    Mark all read
+                  </button>
+                </div>
+                <div class="notification-list" id="notifList">
+                  <div class="empty-state" style="padding: 2rem">
+                    <i class="fas fa-bell-slash"></i>
+                    <p>No notifications yet</p>
+                  </div>
+                </div>
+                <div class="dropdown-footer">
+                  <a href="#" id="viewAllNotifs">View all notifications</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Logout -->
+            <button class="logout-btn" id="headerLogout">
+              <i class="fas fa-sign-out-alt"></i>
+              <span class="logout-text">Logout</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Content Wrapper -->
+        <div class="content-wrapper">
+          <!-- ======================================================= -->
+          <!-- SECTION 1: MY ORDERS                                     -->
+          <!-- ======================================================= -->
+          <section class="dashboard-section active" id="sectionOrders">
+            <!-- Quick Stats Widget -->
+            <div class="stats-grid" id="orderStatsGrid">
+              <div class="stat-card">
+                <div class="stat-icon warning">
+                  <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">New Orders</div>
+                  <div class="stat-value" id="statNewOrders">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon info">
+                  <i class="fas fa-fire-burner"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Preparing</div>
+                  <div class="stat-value" id="statPreparing">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon success">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Today's Orders</div>
+                  <div class="stat-value" id="statTodayOrders">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon primary">
+                  <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Today's Revenue</div>
+                  <div class="stat-value" id="statTodayRevenue">GH₵0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Order Filters -->
+            <div class="section-header">
+              <h2>Incoming Orders</h2>
+              <div class="sort-container">
+                <label for="orderPeriod">Period:</label>
+                <select
+                  id="orderPeriod"
+                  class="form-select"
+                  style="width: auto"
+                >
+                  <option value="today">Today</option>
+                  <option value="7days" selected>7 Days</option>
+                  <option value="30days">30 Days</option>
+                  <option value="all">All Time</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-tabs" id="orderFilterTabs">
+              <button class="filter-tab active" data-status="all">
+                All <span class="filter-count" id="countAll">0</span>
+              </button>
+              <button class="filter-tab" data-status="pending">
+                Pending <span class="filter-count" id="countPending">0</span>
+              </button>
+              <button class="filter-tab" data-status="preparing">
+                Preparing
+                <span class="filter-count" id="countPreparing">0</span>
+              </button>
+              <button class="filter-tab" data-status="ready">
+                Ready <span class="filter-count" id="countReady">0</span>
+              </button>
+              <button class="filter-tab" data-status="completed">
+                Completed
+                <span class="filter-count" id="countCompleted">0</span>
+              </button>
+              <button class="filter-tab" data-status="cancelled">
+                Cancelled
+                <span class="filter-count" id="countCancelled">0</span>
+              </button>
+            </div>
+
+            <!-- Orders List -->
+            <div id="ordersContainer">
+              <div class="empty-state" id="ordersEmpty">
+                <i class="fas fa-receipt"></i>
+                <h3>No orders yet</h3>
+                <p>Orders from students will appear here.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- SECTION 2: MENU MANAGEMENT                               -->
+          <!-- ======================================================= -->
+          <section class="dashboard-section" id="sectionMenu">
+            <div class="section-header">
+              <h2>Menu Management</h2>
+              <button class="btn btn-primary" id="addItemBtn">
+                <i class="fas fa-plus"></i> Add Item
+              </button>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="category-tabs" id="menuCategoryTabs">
+              <button class="category-tab active" data-category="all">
+                <i class="fas fa-th"></i> All
+              </button>
+            </div>
+
+            <!-- Menu Items Grid -->
+            <div class="menu-items-grid" id="vendorMenuGrid">
+              <div class="empty-state" id="menuEmpty">
+                <i class="fas fa-utensils"></i>
+                <h3>No menu items yet</h3>
+                <p>Click "Add Item" to create your first menu item.</p>
+              </div>
+            </div>
+
+            <!-- Unavailable (Soft Deleted) Items -->
+            <div
+              id="unavailableSection"
+              class="hidden"
+              style="margin-top: 2rem"
+            >
+              <h3 style="margin-bottom: 1rem; color: var(--text-secondary)">
+                <i class="fas fa-archive"></i> Unavailable Items
+              </h3>
+              <div class="menu-items-grid" id="unavailableGrid"></div>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- SECTION 3: ANALYTICS                                     -->
+          <!-- ======================================================= -->
+          <section class="dashboard-section" id="sectionAnalytics">
+            <div class="section-header">
+              <h2>Analytics Dashboard</h2>
+              <div class="sort-container">
+                <label for="analyticsPeriod">Period:</label>
+                <select
+                  id="analyticsPeriod"
+                  class="form-select"
+                  style="width: auto"
+                >
+                  <option value="today">Today</option>
+                  <option value="7days">7 Days</option>
+                  <option value="30days" selected>30 Days</option>
+                  <option value="90days">90 Days</option>
+                  <option value="all">All Time</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Analytics Stats -->
+            <div class="stats-grid" id="analyticsStatsGrid">
+              <div class="stat-card">
+                <div class="stat-icon primary">
+                  <i class="fas fa-shopping-bag"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Total Orders</div>
+                  <div class="stat-value" id="anTotalOrders">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon success">
+                  <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Total Revenue</div>
+                  <div class="stat-value" id="anTotalRevenue">GH₵0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon info">
+                  <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-label">Avg Order Value</div>
+                  <div class="stat-value" id="anAvgOrder">GH₵0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon warning"><i class="fas fa-star"></i></div>
+                <div class="stat-info">
+                  <div class="stat-label">Rating</div>
+                  <div class="stat-value" id="anRating">0.0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+                margin-bottom: 1.5rem;
+              "
+            >
+              <div class="card">
+                <div class="card-header"><h3>Revenue Over Time</h3></div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3>Revenue by Category</h3></div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem"
+            >
+              <!-- Top Items -->
+              <div class="card">
+                <div class="card-header"><h3>Top Selling Items</h3></div>
+                <div class="card-body" id="topItemsList">
+                  <div class="empty-state" style="padding: 1rem">
+                    <p>No data yet</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Peak Hours -->
+              <div class="card">
+                <div class="card-header"><h3>Orders by Hour</h3></div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="peakHoursChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <div class="card" style="margin-top: 1.5rem">
+              <div class="card-header"><h3>Recent Reviews</h3></div>
+              <div class="card-body" id="reviewsList">
+                <div class="empty-state" style="padding: 1rem">
+                  <i class="fas fa-star"></i>
+                  <p>No reviews yet</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- SECTION 4: SETTINGS                                      -->
+          <!-- ======================================================= -->
+          <section class="dashboard-section" id="sectionSettings">
+            <h2 style="margin-bottom: 1.5rem">Settings</h2>
+
+            <div class="settings-section">
+              <!-- Profile Settings -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-store"></i> Business Profile
+                </div>
+                <div class="settings-group-body">
+                  <form id="profileForm">
+                    <div class="form-group">
+                      <label class="form-label">Business Name</label>
+                      <input
+                        type="text"
+                        class="form-input"
+                        id="settBusinessName"
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Contact Number</label>
+                      <input
+                        type="tel"
+                        class="form-input"
+                        id="settContactNumber"
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Location on Campus</label>
+                      <input type="text" class="form-input" id="settLocation" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Description</label>
+                      <textarea
+                        class="form-textarea"
+                        id="settDescription"
+                        rows="3"
+                        placeholder="Tell students about your restaurant..."
+                      ></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fas fa-save"></i> Save Changes
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Logo -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-image"></i> Business Logo
+                </div>
+                <div class="settings-group-body">
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 1.5rem;
+                      margin-bottom: 1rem;
+                    "
+                  >
+                    <div
+                      class="profile-avatar"
+                      id="settLogoPreview"
+                      style="width: 80px; height: 80px; font-size: 2rem"
+                    >
+                      <span id="settLogoLetter">V</span>
+                    </div>
+                    <div>
+                      <input
+                        type="file"
+                        id="logoInput"
+                        accept="image/jpeg,image/png,image/webp"
+                        style="display: none"
+                      />
+                      <button class="btn btn-outline btn-sm" id="uploadLogoBtn">
+                        <i class="fas fa-upload"></i> Upload Logo
+                      </button>
+                      <button
+                        class="btn btn-ghost btn-sm text-danger"
+                        id="removeLogoBtn"
+                      >
+                        <i class="fas fa-trash"></i> Remove
+                      </button>
+                      <p class="form-hint">
+                        JPEG, PNG, or WebP. Max 5MB. Recommended: 400×400px.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Operating Hours -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-clock"></i> Operating Hours
+                </div>
+                <div class="settings-group-body">
+                  <div style="display: flex; gap: 1rem; align-items: flex-end">
+                    <div class="form-group" style="flex: 1; margin-bottom: 0">
+                      <label class="form-label">Opens At</label>
+                      <input
+                        type="time"
+                        class="form-input"
+                        id="settHoursStart"
+                        value="07:00"
+                      />
+                    </div>
+                    <div class="form-group" style="flex: 1; margin-bottom: 0">
+                      <label class="form-label">Closes At</label>
+                      <input
+                        type="time"
+                        class="form-input"
+                        id="settHoursEnd"
+                        value="22:00"
+                      />
+                    </div>
+                    <button class="btn btn-primary" id="saveHoursBtn">
+                      <i class="fas fa-save"></i> Save
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Password -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-lock"></i> Change Password
+                </div>
+                <div class="settings-group-body">
+                  <form id="passwordForm">
+                    <div class="form-group">
+                      <label class="form-label">Current Password</label>
+                      <div class="input-group">
+                        <input
+                          type="password"
+                          class="form-input"
+                          id="settCurrentPass"
+                        />
+                        <span class="input-icon"
+                          ><i class="fas fa-lock"></i
+                        ></span>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">New Password</label>
+                      <div class="input-group">
+                        <input
+                          type="password"
+                          class="form-input"
+                          id="settNewPass"
+                        />
+                        <span class="input-icon"
+                          ><i class="fas fa-key"></i
+                        ></span>
+                        <span class="input-icon-right" id="toggleNewPass">
+                          <i class="fas fa-eye"></i>
+                        </span>
+                      </div>
+                      <!-- Strength Bar -->
+                      <div class="password-strength" id="settPassStrength">
+                        <div class="strength-bar-container">
+                          <div class="strength-bar-segment" id="seg1"></div>
+                          <div class="strength-bar-segment" id="seg2"></div>
+                          <div class="strength-bar-segment" id="seg3"></div>
+                          <div class="strength-bar-segment" id="seg4"></div>
+                          <div class="strength-bar-segment" id="seg5"></div>
+                        </div>
+                        <span class="strength-text" id="strengthLabel"></span>
+                        <ul class="password-requirements">
+                          <li id="reqLen">
+                            <i class="fas fa-circle"></i> At least 8 characters
+                          </li>
+                          <li id="reqUpper">
+                            <i class="fas fa-circle"></i> Uppercase letter
+                          </li>
+                          <li id="reqLower">
+                            <i class="fas fa-circle"></i> Lowercase letter
+                          </li>
+                          <li id="reqNum">
+                            <i class="fas fa-circle"></i> Number
+                          </li>
+                          <li id="reqSpec">
+                            <i class="fas fa-circle"></i> Special character
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Confirm New Password</label>
+                      <input
+                        type="password"
+                        class="form-input"
+                        id="settConfirmPass"
+                      />
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fas fa-save"></i> Change Password
+                    </button>
+                  </form>
+                </div>
+              </div>
+              <!-- Contact Support -->
+              <div class="settings-group">
+                <div class="settings-group-header">
+                  <i class="fas fa-headset"></i> Contact Support
+                </div>
+                <div class="settings-group-body">
+                  <p
+                    style="
+                      font-size: 0.88rem;
+                      color: var(--text-secondary);
+                      margin-bottom: 1rem;
+                    "
+                  >
+                    Need help with your vendor account? Submit a ticket and our
+                    team will respond within 2 business days.
+                  </p>
+                  <button class="btn btn-outline" id="openVendorSupportBtn">
+                    <i class="fas fa-ticket-alt"></i> Open Support Ticket
+                  </button>
+                </div>
+              </div>
+
+              <!-- Danger Zone -->
+              <div class="settings-group" style="border-color: var(--danger)">
+                <div class="settings-group-header" style="color: var(--danger)">
+                  <i class="fas fa-exclamation-triangle"></i> Danger Zone
+                </div>
+                <div class="settings-group-body">
+                  <p
+                    style="
+                      font-size: 0.9rem;
+                      color: var(--text-secondary);
+                      margin-bottom: 1rem;
+                    "
+                  >
+                    Deleting your account will deactivate your store and hide
+                    all menu items. Order history will be preserved. This action
+                    cannot be undone.
+                  </p>
+                  <button class="btn btn-danger" id="deleteAccountBtn">
+                    <i class="fas fa-trash"></i> Delete Account
+                  </button>
+                </div>
+              </div>
+
+              <!-- Logout -->
+              <button
+                class="btn btn-outline-secondary btn-block"
+                id="settingsLogout"
+                style="margin-top: 1rem"
+              >
+                <i class="fas fa-sign-out-alt"></i> Log Out
+              </button>
+            </div>
+          </section>
+        </div>
+        <!-- end content-wrapper -->
+      </main>
+    </div>
+    <!-- end dashboard-layout -->
+
+    <!-- ============================================================= -->
+    <!-- MODAL: ADD / EDIT MENU ITEM                                    -->
+    <!-- ============================================================= -->
+    <div class="modal-overlay" id="itemModal">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h3 id="itemModalTitle">Add Menu Item</h3>
+          <button class="modal-close" id="itemModalClose">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="itemForm">
+            <input type="hidden" id="itemFormId" value="" />
+
+            <div class="form-group">
+              <label class="form-label"
+                >Item Name <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                class="form-input"
+                id="itemName"
+                placeholder="e.g. Jollof Rice"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea
+                class="form-textarea"
+                id="itemDescription"
+                rows="3"
+                placeholder="Describe the item..."
+              ></textarea>
+            </div>
+
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem"
+            >
+              <div class="form-group">
+                <label class="form-label"
+                  >Category <span class="required">*</span></label
+                >
+                <select class="form-select" id="itemCategory" required>
+                  <option value="">Select category</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Preparation Time (mins)</label>
+                <input
+                  type="number"
+                  class="form-input"
+                  id="itemPrepTime"
+                  value="15"
+                  min="1"
+                  max="120"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Stock Count</label>
+              <input
+                type="number"
+                class="form-input"
+                id="itemStock"
+                value="0"
+                min="0"
+              />
+              <span class="form-hint"
+                >Set to 0 for unlimited / track manually.</span
+              >
+            </div>
+
+            <!-- Sizes & Prices -->
+            <div class="form-group">
+              <label class="form-label"
+                >Sizes & Prices <span class="required">*</span></label
+              >
+              <p class="form-hint mb-1">
+                Enable the sizes available for this item and set the price for
+                each.
+              </p>
+              <div
+                id="sizesContainer"
+                style="display: flex; flex-direction: column; gap: 0.75rem"
+              >
+                <div class="flex" style="align-items: center; gap: 0.75rem">
+                  <label class="form-check" style="min-width: 100px">
+                    <input type="checkbox" id="sizeSmallCheck" value="Small" />
+                    <span class="form-check-label">Small</span>
+                  </label>
+                  <div class="input-group" style="flex: 1">
+                    <input
+                      type="number"
+                      class="form-input"
+                      id="sizeSmallPrice"
+                      placeholder="Price"
+                      step="0.01"
+                      min="0"
+                      disabled
+                    />
+                    <span class="input-icon">GH₵</span>
+                  </div>
+                </div>
+                <div class="flex" style="align-items: center; gap: 0.75rem">
+                  <label class="form-check" style="min-width: 100px">
+                    <input
+                      type="checkbox"
+                      id="sizeMediumCheck"
+                      value="Medium"
+                    />
+                    <span class="form-check-label">Medium</span>
+                  </label>
+                  <div class="input-group" style="flex: 1">
+                    <input
+                      type="number"
+                      class="form-input"
+                      id="sizeMediumPrice"
+                      placeholder="Price"
+                      step="0.01"
+                      min="0"
+                      disabled
+                    />
+                    <span class="input-icon">GH₵</span>
+                  </div>
+                </div>
+                <div class="flex" style="align-items: center; gap: 0.75rem">
+                  <label class="form-check" style="min-width: 100px">
+                    <input type="checkbox" id="sizeLargeCheck" value="Large" />
+                    <span class="form-check-label">Large</span>
+                  </label>
+                  <div class="input-group" style="flex: 1">
+                    <input
+                      type="number"
+                      class="form-input"
+                      id="sizeLargePrice"
+                      placeholder="Price"
+                      step="0.01"
+                      min="0"
+                      disabled
+                    />
+                    <span class="input-icon">GH₵</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="form-group">
+              <label class="form-label">Item Image</label>
+              <div class="file-upload-area" id="itemImageUpload">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Click to upload or drag & drop</p>
+                <span class="file-types">JPEG, PNG, or WebP up to 5MB</span>
+              </div>
+              <input
+                type="file"
+                id="itemImageInput"
+                accept="image/jpeg,image/png,image/webp"
+                style="display: none"
+              />
+              <div class="file-preview hidden" id="itemImagePreview">
+                <img id="itemImagePreviewImg" src="" alt="preview" />
+                <div class="file-info">
+                  <span class="file-name" id="itemImageName"></span>
+                  <span class="file-size" id="itemImageSize"></span>
+                </div>
+                <span class="file-remove" id="itemImageRemove"
+                  ><i class="fas fa-times"></i
+                ></span>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="itemModalCancel">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="itemModalSave">
+            <i class="fas fa-save"></i> Save Item
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- MODAL: ORDER DETAIL                                            -->
+    <!-- ============================================================= -->
+    <div class="modal-overlay" id="orderDetailModal">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h3>Order Details — <span id="detailOrderCode"></span></h3>
+          <button class="modal-close" id="orderDetailClose">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="orderDetailBody">
+          <!-- Populated by JS -->
+        </div>
+        <div class="modal-footer" id="orderDetailFooter">
+          <button class="btn btn-outline-secondary" id="orderDetailCloseBtn">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- MODAL: DELETE ACCOUNT CONFIRM                                  -->
+    <!-- ============================================================= -->
+    <div class="modal-overlay" id="deleteAccountModal">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3 style="color: var(--danger)">Delete Account</h3>
+          <button class="modal-close" id="deleteModalClose">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p style="margin-bottom: 1rem; color: var(--text-secondary)">
+            This action cannot be undone. Enter your password to confirm.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input
+              type="password"
+              class="form-input"
+              id="deleteConfirmPass"
+              placeholder="Enter your password"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="deleteModalCancel">
+            Cancel
+          </button>
+          <button class="btn btn-danger" id="deleteModalConfirm">
+            <i class="fas fa-trash"></i> Delete Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- VENDOR TUTORIAL (First-time)                                   -->
+    <!-- ============================================================= -->
+    <div class="tutorial-overlay hidden" id="vendorTutorial">
+      <div class="tutorial-card">
+        <div class="tutorial-emoji">👋🍳</div>
+        <h2>Welcome to UniFood Vendor Dashboard!</h2>
+        <p>Here's a quick guide to get you started selling.</p>
+        <div class="tutorial-steps">
+          <div class="tutorial-step">
+            <div class="step-num">1</div>
+            <div class="step-text">
+              <h4>Add Menu Items</h4>
+              <p>
+                Go to "Menu Management" and add your food, beverages, and snacks
+                with sizes and prices.
+              </p>
+            </div>
+          </div>
+          <div class="tutorial-step">
+            <div class="step-num">2</div>
+            <div class="step-text">
+              <h4>Receive Orders</h4>
+              <p>
+                "My Orders" shows incoming orders. Accept, prepare, and mark
+                them as ready for pickup.
+              </p>
+            </div>
+          </div>
+          <div class="tutorial-step">
+            <div class="step-num">3</div>
+            <div class="step-text">
+              <h4>Track Performance</h4>
+              <p>
+                Use "Analytics" to monitor revenue, top items, and customer
+                reviews.
+              </p>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" id="tutorialDismiss">
+          <i class="fas fa-rocket"></i> Let's Go!
+        </button>
+      </div>
+    </div>
+    <!-- Vendor Report Modal -->
+    <div class="modal-overlay" id="vendorReportModal">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3 id="vendorReportModalTitle">Report Issue</h3>
+          <button class="modal-close" id="closeVendorReportModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="vendorReportOrderId" />
+          <div class="form-group">
+            <label class="form-label"
+              >Issue Type <span class="required">*</span></label
+            >
+            <select class="form-select" id="vendorReportType">
+              <option value="">Select type...</option>
+              <option value="no_show">
+                Student Did Not Show Up (Didn't Pick Up)
+              </option>
+              <option value="inappropriate">Inappropriate Behavior</option>
+              <option value="wrong_order">Order Dispute</option>
+              <option value="other">Other Issue</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Description <span class="required">*</span></label
+            >
+            <textarea
+              class="form-textarea"
+              id="vendorReportDescription"
+              rows="4"
+              placeholder="Please describe the issue in detail..."
+              style="min-height: 100px"
+            >
+            </textarea>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-secondary)">
+            <i class="fas fa-shield-alt"></i> Your report is confidential and
+            reviewed by our team.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="cancelVendorReport">
+            Cancel
+          </button>
+          <button class="btn btn-danger" id="submitVendorReport">
+            <i class="fas fa-paper-plane"></i> Submit Report
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vendor Support Ticket Modal -->
+    <div class="modal-overlay" id="vendorSupportModal">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3>Contact Support</h3>
+          <button class="modal-close" id="closeVendorSupportModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label"
+              >Subject <span class="required">*</span></label
+            >
+            <input
+              type="text"
+              class="form-input"
+              id="vendorTicketSubject"
+              placeholder="Brief summary of your issue"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select class="form-select" id="vendorTicketPriority">
+              <option value="low">Low</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Description <span class="required">*</span></label
+            >
+            <textarea
+              class="form-textarea"
+              id="vendorTicketDescription"
+              rows="4"
+              placeholder="Describe your issue in detail..."
+              style="min-height: 100px"
+            >
+            </textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" id="cancelVendorSupport">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="submitVendorSupport">
+            <i class="fas fa-paper-plane"></i> Submit Ticket
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVASCRIPT                                                     -->
+
+    <script src="/js/vendor-dashboard.js"></script>
+  </body>
+</html>
